@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sprytne Dzieci - Kosmiczna Baza</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Montserrat:wght@400;500;600;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+    
+    <style type="text/tailwindcss">
+        /* =========================================
+           GLOBALNE USTAWIENIA TŁA
+           ========================================= */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            background-color: #05010f;
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            overscroll-behavior: none; 
+        }
+
+        .main-bg {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at center, #1b0a33 0%, #05010f 100%);
+            background-size: cover;
+            z-index: -3;
+        }
+
+        /* Kosmiczne tło z mgławicami (Dla Gry 3) */
+        .space-bg {
+          position: fixed;
+          top: 0; left: 0; width: 100%; height: 100%;
+          z-index: -3;
+          background: radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                      radial-gradient(circle at 80% 70%, rgba(236, 72, 153, 0.15) 0%, transparent 50%);
+        }
+
+        /* =========================================
+           STYLES FOR LANDING PAGE
+           ========================================= */
+        #landing-page { 
+            position: relative;
+            z-index: 10; 
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        #landing-page header { 
+            background: rgba(15, 10, 45, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: white; 
+            padding: 40px 20px 20px; 
+            text-align: center; 
+            border-bottom: 2px solid rgba(34, 211, 238, 0.5);
+            box-shadow: 0 10px 30px rgba(34, 211, 238, 0.15);
+            border-bottom-left-radius: 50px; 
+            border-bottom-right-radius: 50px; 
+        }
+        #landing-page header h1 { 
+            margin: 0; font-size: 3.5rem; font-weight: 900;
+            text-shadow: 0 0 15px rgba(168, 85, 247, 0.8);
+        }
+        #landing-page header p { font-size: 1.2rem; margin-top: 10px; color: #cbd5e1; font-weight: bold; }
+        #landing-page nav { display: flex; justify-content: center; gap: 15px; margin-top: 25px; flex-wrap: wrap; }
+        #landing-page nav a { 
+            text-decoration: none; color: white; background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.5);
+            padding: 10px 20px; border-radius: 25px; font-weight: bold; transition: 0.3s; box-shadow: 0 0 10px rgba(99, 102, 241, 0.1);
+        }
+        #landing-page nav a:hover { background: rgba(99, 102, 241, 0.5); border-color: #22d3ee; color: white; transform: scale(1.05); box-shadow: 0 0 15px rgba(34, 211, 238, 0.6); }
+        #landing-page .container { max-width: 1200px; margin: 40px auto; padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; flex-grow: 1; }
+        #landing-page .card { 
+            background: rgba(15, 10, 45, 0.35); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+            border: 2px solid rgba(168, 85, 247, 0.3); border-radius: 30px; padding: 30px; 
+            box-shadow: 0 0 40px rgba(168, 85, 247, 0.15), inset 0 0 20px rgba(168, 85, 247, 0.05);
+            text-align: center; transition: 0.3s; display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        #landing-page .card:hover { transform: translateY(-5px); border: 2px solid #22d3ee; box-shadow: 0 0 30px rgba(34, 211, 238, 0.3), inset 0 0 20px rgba(34, 211, 238, 0.1); }
+        #landing-page .card h2 { color: #e879f9; font-size: 1.6rem; font-weight: 900; margin-bottom: 10px; text-shadow: 0 0 10px rgba(232, 121, 249, 0.5); }
+        #landing-page .card p { margin-bottom: 25px; color: #94a3b8; font-weight: bold; }
+        #landing-page .card-icon { font-size: 60px; margin-bottom: 15px; filter: drop-shadow(0 0 10px rgba(255,255,255,0.2)); }
+        #landing-page .lp-btn { 
+            display: inline-block; padding: 12px 25px; background: linear-gradient(to bottom, #a855f7, #9333ea); border: 1px solid #7e22ce; color: white; text-decoration: none; border-radius: 50px; font-weight: 900; margin-top: auto; box-shadow: 0 0 15px rgba(168, 85, 247, 0.4); border-bottom: 4px solid #581c87; transition: 0.3s; width: 80%;
+        }
+        #landing-page .lp-btn:hover { transform: translateY(-2px); box-shadow: 0 0 25px rgba(168, 85, 247, 0.6); }
+        #landing-page .lp-btn.blue { background: linear-gradient(to bottom, #3b82f6, #2563eb); border-color: #1e40af; border-bottom: 4px solid #1e3a8a; box-shadow: 0 0 15px rgba(59, 130, 246, 0.4); }
+        #landing-page .lp-btn.emerald { background: linear-gradient(to bottom, #10b981, #059669); border-color: #047857; border-bottom: 4px solid #064e3b; box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); }
+        #landing-page .lp-btn.pink { background: linear-gradient(to bottom, #ec4899, #db2777); border-color: #be185d; border-bottom: 4px solid #9d174d; box-shadow: 0 0 15px rgba(236, 72, 153, 0.4); }
+        
+        #landing-page footer { text-align: center; padding: 20px; color: #64748b; font-weight: bold; }
+
+        /* =========================================
+           STYLES FOR GAME 1 & 3 WRAPPERS
+           ========================================= */
+        #game1-wrapper, #game3-wrapper { display: none; flex-direction: column; align-items: center; position: relative; padding: 1.5rem; z-index: 10; width: 100%; min-height: 100vh;}
+        #game1-wrapper.active, #game3-wrapper.active { display: flex; }
+        .glass-panel { background: rgba(15, 10, 45, 0.35); backdrop-filter: blur(5px); border: 2px solid rgba(168, 85, 247, 0.3); border-radius: 3rem; box-shadow: 0 0 40px rgba(168, 85, 247, 0.15), inset 0 0 20px rgba(168, 85, 247, 0.05); }
+        .btn { @apply w-full text-white font-black py-4 px-4 rounded-full shadow-[0_0_15px_rgba(255,255,255,0.1)] transform transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_25px_rgba(255,255,255,0.25)] flex items-center justify-center gap-3 text-lg border-b-[4px] active:border-b-0 active:translate-y-[4px]; }
+        .btn-blue { background: linear-gradient(to bottom, #3b82f6, #2563eb); border-color: #1e40af; }
+        .btn-green { background: linear-gradient(to bottom, #10b981, #059669); border-color: #047857; }
+        .btn-orange { background: linear-gradient(to bottom, #f59e0b, #d97706); border-color: #b45309; }
+        .btn-red { background: linear-gradient(to bottom, #ef4444, #dc2626); border-color: #b91c1c; }
+        .btn-purple { background: linear-gradient(to bottom, #a855f7, #9333ea); border-color: #7e22ce; }
+        .btn-pink { background: linear-gradient(to bottom, #ec4899, #db2777); border-color: #be185d; }
+        .btn-dark-blue { background: linear-gradient(to bottom, #334155, #1e293b); border-color: #0f172a; }
+        .btn-gray { background: linear-gradient(to bottom, #64748b, #475569); border-color: #334155; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; border-bottom-width: 0 !important; box-shadow: none !important; margin-top: 4px; }
+
+        @keyframes tada { 0% { transform: scale(1); } 10%, 20% { transform: scale(0.9) rotate(-3deg); } 30%, 50%, 70%, 90% { transform: scale(1.1) rotate(3deg); } 40%, 60%, 80% { transform: scale(1.1) rotate(-3deg); } 100% { transform: scale(1) rotate(0); } }
+        @keyframes pulse-glow { 0% { transform: scale(1); box-shadow: 0 0 15px rgba(168, 85, 247, 0.5); } 50% { transform: scale(1.1); box-shadow: 0 0 30px rgba(168, 85, 247, 1); } 100% { transform: scale(1); box-shadow: 0 0 15px rgba(168, 85, 247, 0.5); } }
+        .animate-tada { animation: tada 0.8s ease; }
+        .animate-pulse { animation: pulse-glow 0.5s ease-in-out; }
+
+        #confetti-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; border-radius: 3rem; z-index: 50; }
+        .confetti { position: absolute; top: -20px; width: 12px; height: 12px; opacity: 0.9; animation: fall 3s linear forwards; border-radius: 50%; }
+        @keyframes fall { to { transform: translateY(600px) rotate(720deg); opacity: 0; } }
+
+        .block-btn { @apply flex-1 text-white font-black py-3 px-4 rounded-full shadow-lg transition-transform hover:-translate-y-1 active:translate-y-[4px] text-lg flex items-center justify-center gap-2 border-b-[4px] active:border-b-0; }
+        .block-ten { width: 18px; height: 120px; background: linear-gradient(to bottom, #06b6d4, #0891b2); border: 2px solid #67e8f9; border-radius: 10px; box-shadow: 0 0 15px rgba(6, 182, 212, 0.8); animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        .block-one { width: 24px; height: 24px; background: linear-gradient(to bottom, #a3e635, #65a30d); border: 2px solid #d9f99d; border-radius: 50%; box-shadow: 0 0 15px rgba(163, 230, 53, 0.8); animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes popIn { 0% { transform: translateY(-30px) scale(0.3); opacity: 0; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+
+        /* =========================================
+           STYLES FOR GAME 2 (Wyzwania / Algebra)
+           ========================================= */
+        #g2-game-wrapper { display: none; flex-direction: column; align-items: center; position: relative; z-index: 10; font-family: 'Montserrat', sans-serif; }
+        #g2-game-wrapper.active { display: flex; }
+        #g2-game-wrapper .g2-modal-overlay { background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); }
+        @keyframes g2-fly-out { 0% { transform: translateY(0) scale(0.1); opacity: 0; } 20% { opacity: var(--star-opacity); } 80% { opacity: var(--star-opacity); } 100% { transform: translateY(var(--star-distance)) scale(3); opacity: 0; } }
+
+        /* =========================================
+           WSPÓLNE STYLE DLA DYPLOMÓW W DRUKU
+           ========================================= */
+        @media print {
+            #landing-page { display: none !important; }
+            @page { size: A4 portrait; margin: 0; }
+            body * { visibility: hidden; }
+            html, body { width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important; background-color: #0b1120 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+            
+            /* Game 1 Print */
+            #g1-diploma-print-area.active-print, #g1-diploma-print-area.active-print * { visibility: visible; }
+            #g1-diploma-print-area.active-print { position: fixed !important; left: 0 !important; top: 0 !important; width: 100vw !important; height: 100vh !important; display: flex !important; justify-content: center !important; align-items: center !important; margin: 0 !important; padding: 0 !important; z-index: 9999 !important; background-color: #0b1120 !important; font-family: 'Montserrat', sans-serif !important; }
+            
+            /* Game 2 Print */
+            #g2-diploma-print-area.active-print, #g2-diploma-print-area.active-print * { visibility: visible; }
+            #g2-diploma-print-area.active-print { position: fixed !important; left: 0 !important; top: 0 !important; width: 100vw !important; height: 100vh !important; display: flex !important; justify-content: center !important; align-items: center !important; margin: 0 !important; padding: 0 !important; z-index: 9999 !important; background-color: #0b1120 !important; font-family: 'Montserrat', sans-serif !important; }
+
+            /* Game 3 Print (React App) */
+            #game3-wrapper.active #diploma-print-area, #game3-wrapper.active #diploma-print-area * { visibility: visible; }
+            #game3-wrapper.active #diploma-print-area {
+                position: fixed !important; left: 0 !important; top: 0 !important;
+                width: 100vw !important; height: 100vh !important;
+                display: flex !important; justify-content: center !important; align-items: center !important;
+                margin: 0 !important; padding: 0 !important; z-index: 9999 !important; background-color: #0b1120 !important;
+            }
+
+            .print-bg-img { position: absolute !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; object-fit: cover !important; opacity: 0.75 !important; z-index: -2 !important; }
+            .print-bg-overlay { position: absolute !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; background: linear-gradient(180deg, rgba(11,17,32,0.85) 0%, rgba(11,17,32,0.2) 100%) !important; z-index: -1 !important; }
+            .print-diploma-border { position: relative !important; z-index: 10 !important; width: 88% !important; height: 94% !important; border: 3px solid #d4af37 !important; outline: 15px solid rgba(212, 175, 55, 0.1) !important; outline-offset: -20px !important; padding: 4rem 3rem !important; display: flex !important; flex-direction: column !important; align-items: center !important; box-sizing: border-box !important; background: rgba(15, 23, 42, 0.7) !important; }
+            .print-title { font-family: 'Cinzel', serif !important; font-size: 3.5rem !important; font-weight: 900 !important; color: #d4af37 !important; margin: 0 0 0.5rem 0 !important; letter-spacing: 0.15em !important; }
+            .print-subtitle { font-family: 'Cinzel', serif !important; font-size: 1.5rem !important; font-weight: 700 !important; color: #e2e8f0 !important; text-transform: uppercase !important; letter-spacing: 0.3em !important; margin: 0 0 1.5rem 0 !important; border-bottom: 1px solid #d4af37 !important; padding-bottom: 1rem !important; width: 80% !important; text-align: center !important; }
+            .print-text { font-family: 'Montserrat', sans-serif !important; color: #94a3b8 !important; text-transform: uppercase !important; letter-spacing: 2px !important; font-size: 1rem !important; margin: 1rem 0 !important; }
+            .print-rank-value { font-family: 'Cinzel', serif !important; font-size: 3.5rem !important; color: #f8fafc !important; margin: 0.5rem 0 1.5rem 0 !important; letter-spacing: 0.1em !important; }
+            .print-solved-value { font-family: 'Cinzel', serif !important; font-size: 4rem !important; color: #d4af37 !important; margin: 0.5rem 0 !important; }
+            .print-footer { width: 100% !important; position: absolute !important; bottom: 4rem !important; padding: 0 4rem !important; box-sizing: border-box !important; display: flex !important; justify-content: space-between !important; align-items: flex-end !important; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="main-bg no-print"></div>
+
+    <canvas id="starfield" class="fixed inset-0 w-full h-full z-0 no-print" style="pointer-events: none;"></canvas>
+
+    <div id="landing-page">
+        <header>
+            <h1>🌟 <span data-lp-i18n="title">Sprytne Dzieci</span> 🌟</h1>
+            <p data-lp-i18n="subtitle">Kosmiczna baza mądrej zabawy!</p>
+            
+            <div id="global-lang-selector" class="flex justify-center gap-4 mt-6 relative z-50">
+                <button onclick="setGlobalLang('pl')" id="global-lang-pl" class="w-12 h-12 rounded-full overflow-hidden border-4 border-transparent hover:border-cyan-400 transition-all focus:outline-none bg-slate-800"><img src="https://flagcdn.com/pl.svg" class="w-full h-full object-cover scale-125"></button>
+                <button onclick="setGlobalLang('is')" id="global-lang-is" class="w-12 h-12 rounded-full overflow-hidden border-4 border-transparent hover:border-cyan-400 transition-all focus:outline-none bg-slate-800"><img src="https://flagcdn.com/is.svg" class="w-full h-full object-cover scale-125"></button>
+                <button onclick="setGlobalLang('en')" id="global-lang-en" class="w-12 h-12 rounded-full overflow-hidden border-4 border-transparent hover:border-cyan-400 transition-all focus:outline-none bg-slate-800"><img src="https://flagcdn.com/gb.svg" class="w-full h-full object-cover scale-125"></button>
+            </div>
+            
+            <nav>
+                <a href="#" onclick="openGame1(event)"><i class="fa-solid fa-gamepad"></i> <span data-lp-i18n="g1_nav">Gra 1</span></a>
+                <a href="#" onclick="openGame2(event)"><i class="fa-solid fa-bolt"></i> <span data-lp-i18n="g2_nav">Gra 2</span></a>
+                <a href="#" onclick="openGame3(event)"><i class="fa-solid fa-pizza-slice"></i> <span data-lp-i18n="g3_nav">Gra 3</span></a>
+                <a href="#" onclick="openGame4(event)"><i class="fa-solid fa-cube"></i> <span data-lp-i18n="g4_nav">Gra 4</span></a>
+            </nav>
+        </header>
+        <div class="container">
+            <div class="card">
+                <div class="card-icon">🚀</div>
+                <h2 data-lp-i18n="g1_title">Podstawy i Energia</h2>
+                <p data-lp-i18n="g1_desc">Dodawanie, odejmowanie i klocki energetyczne dla Kadetów.</p>
+                <a href="#" class="lp-btn blue" onclick="openGame1(event)"><i class="fa-solid fa-play"></i> <span data-lp-i18n="g1_btn">Graj (Gra 1)</span></a>
+            </div>
+            <div class="card">
+                <div class="card-icon">🌌</div>
+                <h2 data-lp-i18n="g2_title">Kosmiczna Akademia</h2>
+                <p data-lp-i18n="g2_desc">Trudniejsze wyzwania: dzielenie pisemne, algebra i ciągi planetarne.</p>
+                <a href="#" class="lp-btn emerald" onclick="openGame2(event)"><i class="fa-solid fa-bolt"></i> <span data-lp-i18n="g2_btn">Graj (Gra 2)</span></a>
+            </div>
+            <div class="card">
+                <div class="card-icon">🍕</div>
+                <h2 data-lp-i18n="g3_title">Kosmiczne Ułamki</h2>
+                <p data-lp-i18n="g3_desc">Wizualizacja ułamków, Księżycowa Pizza, Gwiezdna Czekolada!</p>
+                <a href="#" class="lp-btn pink" onclick="openGame3(event)"><i class="fa-solid fa-rocket"></i> <span data-lp-i18n="g3_btn">Graj (Gra 3)</span></a>
+            </div>
+            <div class="card">
+                <div class="card-icon">🧊</div>
+                <h2 data-lp-i18n="g4_title">Percepcja Orbitalna</h2>
+                <p data-lp-i18n="g4_desc">Wyobraźnia przestrzenna — buduj i analizuj modele 3D z klocków!</p>
+                <a href="#" class="lp-btn" style="background:linear-gradient(to bottom,#4d5dff,#3a49cc);border-color:#2d3aaa;border-bottom:4px solid #1e2577;box-shadow:0 0 15px rgba(77,93,255,0.4);" onclick="openGame4(event)"><i class="fa-solid fa-cube"></i> <span data-lp-i18n="g4_btn">Graj (Gra 4)</span></a>
+            </div>
+        </div>
+        <footer data-lp-i18n="footer">&copy; 2026 sprytnedzieci.com.pl - Baw się i ucz z nami na orbicie!</footer>
+    </div>
+
+    <div id="game1-wrapper">
+        <button onclick="closeAllGames()" class="fixed top-4 left-4 z-[60] bg-indigo-950/40 p-3 rounded-full border border-cyan-500/50 shadow-[0_0_15px_rgba(34,211,238,0.3)] backdrop-blur-sm hover:border-cyan-400 hover:scale-105 transition-all text-white font-bold flex items-center gap-2 no-print" title="Wróć do bazy">
+            <i class="fa-solid fa-arrow-left"></i> <span class="hidden sm:inline" data-lp-i18n="back_to_base">Wróć do bazy</span>
+        </button>
+
+        <div id="app-container" class="w-full max-w-[1200px] text-center flex flex-col items-center justify-center gap-6 mb-6 mt-12 relative z-10 no-print">
+            
+            <div id="player-screen" class="hidden w-full max-w-4xl p-6 sm:p-10 mt-8">
+                <h1 class="text-4xl sm:text-5xl font-black text-white mb-10 drop-shadow-[0_0_15px_rgba(168,85,247,0.8)]">
+                    <i class="fa-solid fa-users text-cyan-400 mr-2"></i><span data-i18n="playerSelect">Wybierz Astronautę</span>
+                </h1>
+                <div id="players-grid" class="flex flex-wrap justify-center items-center gap-6 max-w-4xl mx-auto mb-8"></div>
+            </div>
+
+            <div id="menu-screen" class="hidden w-full max-w-4xl glass-panel p-6 sm:p-10">
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-8 border-b border-indigo-500/30 pb-6 gap-4">
+                    <div class="text-left flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-full bg-indigo-900 border-2 border-cyan-400 flex items-center justify-center shadow-[0_0_15px_rgba(34,211,238,0.4)]"><i class="fa-solid fa-user-astronaut text-2xl text-white"></i></div>
+                        <div>
+                            <div class="text-sm text-cyan-300 font-bold uppercase tracking-wider" data-i18n="hello">Witaj,</div>
+                            <div id="current-player-name-display" class="text-2xl font-black text-white tracking-wide">...</div>
+                            <div class="text-xs text-fuchsia-300 uppercase tracking-widest mt-1 font-bold"><span data-i18n="rank">Ranga:</span> <span id="menu-rank">Kadet</span></div>
+                        </div>
+                    </div>
+                    <button onclick="showPlayerScreen()" class="bg-indigo-800/60 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-full border border-indigo-400/50 transition-all font-bold shadow-md hover:shadow-[0_0_15px_rgba(99,102,241,0.6)]">
+                        <i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="changePlayer">Zmień</span>
+                    </button>
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-black text-white mb-8 drop-shadow-[0_0_15px_rgba(168,85,247,0.8)]"><i class="fa-solid fa-rocket text-fuchsia-400 mr-2 animate-pulse"></i><span data-i18n="title">Kosmiczna Matematyka!</span></h1>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 items-center justify-center">
+                    <button onclick="selectOperation('dodawanie')" class="btn btn-blue"><i class="fa-solid fa-plus text-xl w-6"></i> <span data-i18n="add">Dodawanie</span></button>
+                    <button onclick="selectOperation('odejmowanie')" class="btn btn-green"><i class="fa-solid fa-minus text-xl w-6"></i> <span data-i18n="sub">Odejmowanie</span></button>
+                    <button onclick="selectOperation('mnozenie')" class="btn btn-orange"><i class="fa-solid fa-xmark text-xl w-6"></i> <span data-i18n="mul">Mnożenie</span></button>
+                    <button onclick="selectOperation('dzielenie')" class="btn btn-red"><i class="fa-solid fa-divide text-xl w-6"></i> <span data-i18n="div">Dzielenie</span></button>
+                    <button onclick="selectOperation('porownywanie')" class="btn btn-purple"><i class="fa-solid fa-scale-unbalanced text-xl w-6"></i> <span data-i18n="comp">Większe / Mniejsze</span></button>
+                    <button onclick="selectOperation('dopelnianie')" class="btn btn-pink"><i class="fa-solid fa-puzzle-piece text-xl w-6"></i> <span data-i18n="compl10">Dopełnianie do 10</span></button>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center mt-8">
+                    <button onclick="showSummaryScreen()" class="btn btn-dark-blue sm:w-64"><i class="fa-solid fa-book-journal-whills text-xl w-6"></i> <span data-i18n="logbook">Dziennik</span></button>
+                    <button onclick="showRulesScreen()" class="btn btn-gray sm:w-64"><i class="fa-solid fa-scroll text-xl w-6"></i> <span data-i18n="rules">Zasady Gry</span></button>
+                </div>
+            </div>
+
+            <div id="difficulty-screen" class="hidden w-full max-w-2xl glass-panel p-6 sm:p-10">
+                <h2 class="text-3xl sm:text-4xl font-black text-white mb-6 drop-shadow-[0_0_15px_rgba(34,211,238,0.8)]"><i class="fa-solid fa-layer-group text-cyan-400"></i> <span data-i18n="chooseLevel">Wybierz Poziom</span></h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    <button onclick="startGame('latwy')" class="btn btn-green flex-col py-3"><div class="text-2xl" data-i18n="easy">Łatwy</div><div class="text-sm bg-black/20 px-3 py-1 rounded-full">+5 pkt</div></button>
+                    <button onclick="startGame('sredni')" class="btn btn-blue flex-col py-3"><div class="text-2xl" data-i18n="medium">Średni</div><div class="text-sm bg-black/20 px-3 py-1 rounded-full">+10 pkt</div></button>
+                    <button onclick="startGame('trudny')" class="btn btn-orange flex-col py-3"><div class="text-2xl" data-i18n="hard">Trudny</div><div class="text-sm bg-black/20 px-3 py-1 rounded-full">+15 pkt</div></button>
+                </div>
+                <div class="bg-indigo-900/30 p-4 rounded-3xl border border-fuchsia-500/30 flex items-center justify-center gap-4 max-w-sm mx-auto shadow-inner">
+                    <i class="fa-solid fa-stopwatch text-2xl text-fuchsia-400"></i><span class="text-white font-bold text-lg" data-i18n="timeMode">Misja na czas</span>
+                    <label class="relative inline-flex items-center cursor-pointer"><input type="checkbox" id="time-mode-toggle" class="sr-only peer"><div class="w-14 h-7 bg-gray-600 rounded-full peer peer-checked:bg-fuchsia-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:after:translate-x-full"></div></label>
+                </div>
+                <button onclick="showMenu()" class="mt-8 text-slate-300 hover:text-white hover:scale-105 transition-all text-xl font-bold"><i class="fa-solid fa-arrow-left"></i> <span data-i18n="back">Wróć</span></button>
+            </div>
+
+            <div id="rules-screen" class="hidden w-full max-w-3xl glass-panel p-6 sm:p-10 text-left mx-auto">
+                <h2 class="text-3xl sm:text-4xl font-black text-white mb-8 text-center"><i class="fa-solid fa-scroll text-cyan-400"></i> <span data-i18n="rulesTitle">Zasady Misji</span></h2>
+                <div class="space-y-5 text-white text-lg bg-indigo-950/30 p-6 rounded-[2rem] border border-fuchsia-500/30">
+                    <p><i class="fa-solid fa-bullseye text-green-400 text-2xl w-8 text-center"></i> <span data-i18n="rule1"><strong>Punkty:</strong> Łatwy (+5), Średni (+10), Trudny (+15).</span></p>
+                    <p><i class="fa-solid fa-fire text-orange-500 text-2xl w-8 text-center"></i> <span data-i18n="rule2"><strong>Kombo x2:</strong> Odpowiedz poprawnie 3x z rzędu!</span></p>
+                </div>
+                <button onclick="showMenu()" class="mt-8 btn btn-purple mx-auto w-full sm:w-2/3 py-4 text-xl"><i class="fa-solid fa-check"></i> <span data-i18n="understood">Zrozumiałem!</span></button>
+            </div>
+
+            <div id="game-and-blocks-wrapper" class="hidden w-full flex flex-col md:flex-row gap-6">
+                <div id="game-screen" class="w-full md:w-1/2 flex flex-col glass-panel p-6 sm:p-8 relative min-h-[500px]">
+                    <div id="confetti-container"></div>
+                    <div class="flex justify-between items-center mb-2">
+                        <button onclick="showMenu()" class="text-slate-300 hover:text-white hover:scale-110"><i class="fa-solid fa-power-off text-2xl"></i></button>
+                        <div id="timer-wrapper" class="hidden text-xl font-black text-white bg-red-600/80 px-4 py-1 rounded-full border-2 border-red-400"><i class="fa-solid fa-clock animate-pulse"></i> <span id="timer-text">60</span>s</div>
+                        <div id="streak-wrapper" class="hidden text-sm font-bold text-fuchsia-200 bg-fuchsia-900/60 px-3 py-1 rounded-full border border-fuchsia-500/50"><i class="fa-solid fa-fire text-orange-500"></i> <span data-i18n="streak">Seria:</span> <span id="streak-count">0</span></div>
+                    </div>
+                    <div class="flex justify-center items-center mb-4 gap-2">
+                        <div id="solved-wrapper" class="text-sm sm:text-base font-black text-white bg-teal-600/80 px-3 py-1 rounded-full border-2 border-teal-400"><i class="fa-solid fa-check-double text-green-300"></i> <span id="solved-count">0</span></div>
+                        <div id="score-wrapper" class="text-sm sm:text-base font-black text-white bg-indigo-600/80 px-3 py-1 rounded-full border-2 border-indigo-400"><i class="fa-solid fa-coins text-yellow-300"></i> <span id="score">0</span></div>
+                    </div>
+                    <h2 id="operation-title" class="text-xl sm:text-2xl font-black text-white items-center gap-2 justify-center mb-2"></h2>
+                    <div id="problem" class="flex justify-center items-center gap-3 text-5xl sm:text-6xl font-black text-white border-4 border-purple-500/50 p-6 rounded-[2.5rem] my-2 bg-black/20">
+                        <span id="num1"></span><span id="operator" class="text-cyan-400"></span><span id="num2"></span><span id="equals-sign" class="text-slate-400"></span>
+                    </div>
+                    <div id="numeric-input-section" class="mb-4 flex-grow">
+                        <input type="number" id="answer-input" class="w-full text-center text-4xl font-black p-3 border-4 border-indigo-500 bg-white/5 rounded-full text-cyan-300" placeholder="?">
+                    </div>
+                    <div id="comparison-buttons" class="hidden mb-4 grid grid-cols-3 gap-3 flex-grow">
+                        <button onclick="checkAnswer('<')" class="btn btn-blue py-3"><i class="fa-solid fa-less-than"></i></button>
+                        <button onclick="checkAnswer('=')" class="btn btn-green py-3"><i class="fa-solid fa-equals"></i></button>
+                        <button onclick="checkAnswer('>')" class="btn btn-orange py-3"><i class="fa-solid fa-greater-than"></i></button>
+                    </div>
+                    <div id="message" class="h-auto min-h-[3rem] text-lg font-black text-center mb-4 flex flex-col justify-center"></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-auto">
+                        <button id="check-btn" onclick="checkAnswer()" class="btn btn-purple py-3"><i class="fa-solid fa-satellite-dish"></i> <span data-i18n="check">Sprawdź</span></button>
+                        <button id="next-btn" onclick="nextProblem()" class="btn btn-gray py-3" disabled><span data-i18n="skip">Pomiń</span> <i class="fa-solid fa-forward"></i></button>
+                    </div>
+                </div>
+
+                <div id="blocks-wrapper" class="w-full md:w-1/2 flex flex-col hidden glass-panel p-5 sm:p-8 relative">
+                    <h3 class="font-black text-white mb-4 text-xl flex items-center justify-center gap-2"><i class="fa-solid fa-battery-full text-cyan-400"></i> <span data-i18n="energy">Kosmiczna Energia</span></h3>
+                    <div class="flex flex-col sm:flex-row gap-3 w-full mb-4">
+                        <div class="flex-1 flex gap-2"><button onclick="addTen()" class="block-btn bg-blue-500 border-blue-700">+10</button><button onclick="removeTen()" class="block-btn bg-red-500 border-red-700">-10</button></div>
+                        <div class="flex-1 flex gap-2"><button onclick="addOne()" class="block-btn bg-green-500 border-green-700">+1</button><button onclick="removeOne()" class="block-btn bg-orange-500 border-orange-700">-1</button></div>
+                    </div>
+                    <div class="w-full flex-grow min-h-[160px] border-4 border-dashed border-cyan-500/50 rounded-[2rem] p-3 flex gap-3 overflow-hidden bg-black/20">
+                        <div id="tens-container" class="flex flex-wrap-reverse items-end content-end gap-1 min-w-[20px] border-r-2 border-purple-500/50 pr-3"></div>
+                        <div id="ones-container" class="flex flex-wrap-reverse items-end content-end gap-1 min-w-[20px] max-w-[150px]"></div>
+                    </div>
+                    <div class="mt-4 text-lg font-bold text-indigo-100 bg-indigo-900/10 px-5 py-2 rounded-full border-2 border-indigo-500/30 text-center"><span data-i18n="energyLevel">Energia:</span> <span id="blocks-total" class="text-3xl text-cyan-400 ml-2">0</span></div>
+                    <button class="btn btn-gray mt-4 py-2" onclick="resetBlocks()"><i class="fa-solid fa-rotate-right"></i> <span data-i18n="reset">Zresetuj</span></button>
+                </div>
+            </div>
+
+            <div id="error-summary-screen" class="hidden w-full max-w-2xl glass-panel p-8 sm:p-10 mx-auto mt-10">
+                <h2 class="text-3xl font-black text-fuchsia-400 mb-6 text-center"><i class="fa-solid fa-book-journal-whills"></i> <span data-i18n="logTitle">Dziennik Pokładowy</span></h2>
+                <div class="mb-6 mx-auto w-full sm:w-3/4 space-y-4">
+                    <div><label class="block text-indigo-200 font-bold mb-2">Imię Astronauty:</label><input type="text" id="student-input" class="w-full text-center p-3 rounded-xl bg-indigo-950/60 text-white border-2 border-cyan-500/50"></div>
+                    <div><label class="block text-indigo-200 font-bold mb-2">Dowódca Misji:</label><input type="text" id="commander-input" class="w-full text-center p-3 rounded-xl bg-indigo-950/60 text-white border-2 border-fuchsia-500/50"></div>
+                </div>
+                <button onclick="printDiploma()" class="btn btn-orange w-full sm:w-3/4 mx-auto py-3"><i class="fa-solid fa-award"></i> <span data-i18n="print">Wydrukuj Dyplom</span></button>
+                <div id="diploma-message" class="hidden text-red-400 font-bold text-center mt-3 mb-4"></div>
+                <div id="error-list" class="space-y-4 text-left max-h-72 overflow-y-auto p-4 bg-indigo-950/30 rounded-[2rem] mt-6">
+                    <p class="text-indigo-300 font-bold text-center" id="no-errors-message">Brak błędów!</p>
+                </div>
+                <div class="mt-6 flex gap-4 justify-center">
+                    <button onclick="clearErrors()" class="btn bg-red-500 py-3"><i class="fa-solid fa-trash-can"></i></button>
+                    <button onclick="showMenu()" class="btn bg-slate-600 py-3"><i class="fa-solid fa-house"></i></button>
+                </div>
+            </div>
+
+            <div id="score-summary" class="hidden w-full max-w-4xl glass-panel p-6 mb-8">
+                <h3 class="text-xl font-black text-white mb-4 text-center"><i class="fa-solid fa-medal text-yellow-400"></i> <span data-i18n="achievements">Osiągnięcia</span></h3>
+                <div class="overflow-hidden rounded-2xl border-2 border-purple-500/40 bg-indigo-950/30"><table class="w-full text-left text-indigo-100 font-bold"><tbody id="score-table-body" class="divide-y divide-purple-500/20"></tbody></table></div>
+            </div>
+
+        </div>
+
+        <div id="delete-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/80">
+            <div class="glass-panel p-8 max-w-md w-[90%] text-center border-red-500/50"><h3 id="delete-modal-text" class="text-xl font-bold text-white mb-6">Czy usunąć?</h3><div class="flex gap-4"><button onclick="confirmDelete()" class="btn bg-red-600">Tak</button><button onclick="closeDeleteModal()" class="btn bg-slate-600">Nie</button></div></div>
+        </div>
+
+        <div id="g1-diploma-print-area" class="hidden">
+            <img class="print-bg-img" src="https://images.unsplash.com/photo-1541185933-ef5d8ed016c2?auto=format&fit=crop&w=1200&q=80">
+            <div class="print-bg-overlay"></div>
+            <div class="print-diploma-border">
+                <div style="text-align: center; margin-top: 2rem; width: 100%;">
+                    <h1 class="print-title">CERTYFIKAT</h1><h2 class="print-subtitle">Kosmicznej Matematyki</h2>
+                    <p class="print-text mt-4">Otrzymuje:</p><div id="print-student" style="font-family: Cinzel; font-size: 3.5rem; color: #f8fafc; border-bottom: 2px solid #d4af37; padding:0 2rem; margin-bottom:1rem;"></div>
+                    <p class="print-text">Ranga:</p><div id="print-rank" class="print-rank-value">Kadet</div>
+                    <p class="print-text">Rozwiązane:</p><div id="print-solved" class="print-solved-value">0</div>
+                </div>
+                <div class="print-footer">
+                    <div style="width: 30%;"><p class="print-text" style="color:#f8fafc"><span id="print-date"></span></p></div>
+                    <div style="width: 40%; text-align: center;"><div style="border-bottom:1px solid #d4af37; width:200px; margin:0 auto;"></div><p id="print-commander" style="color:#f8fafc; font-family:Cinzel; font-size:1.1rem;"></p></div>
+                    <div style="width: 30%; text-align: right;"><div style="border-bottom:1px solid #d4af37; width:200px; margin-left:auto;"></div><p style="color:#f8fafc; font-family:Cinzel; font-size:1rem;">Mirosław Józef "Miras"</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="g2-game-wrapper" class="hidden min-h-[100dvh]">
+        <div class="fixed inset-0 min-h-[100dvh] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-900 via-slate-900 to-black z-[-2]"></div>
+        <div id="g2-starfield" class="fixed inset-0 overflow-hidden pointer-events-none z-[-1]"></div>
+
+        <button onclick="closeAllGames()" class="fixed top-4 left-4 z-[60] bg-slate-800 p-3 rounded-full border border-slate-600 shadow-[0_0_15px_rgba(255,255,255,0.1)] hover:border-white transition-all text-white font-bold flex items-center gap-2 no-print" title="Wróć do bazy">
+            <i data-lucide="arrow-left"></i> <span class="hidden sm:inline" data-lp-i18n="back_to_base">Wróć do bazy</span>
+        </button>
+
+        <div id="g2-reset-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 g2-modal-overlay">
+            <div class="bg-slate-900 border-2 border-red-500/50 rounded-3xl p-8 max-w-xs w-full text-center shadow-[0_0_50px_rgba(239,68,68,0.3)]">
+                <div class="bg-red-500/20 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-500"><i data-lucide="alert-triangle" class="text-red-500 w-8 h-8"></i></div>
+                <h3 id="g2-t-resetConfirmTitle" class="text-xl font-bold text-white mb-2">Czy na pewno?</h3>
+                <p id="g2-t-resetConfirmDesc" class="text-slate-400 text-sm mb-6">Wszystkie monety i postępy zostaną utracone. Czy kontynuować?</p>
+                <div class="flex gap-3">
+                    <button onclick="g2_closeResetModal()" class="flex-1 py-3 bg-slate-800 hover:bg-slate-700 rounded-xl font-bold transition-all text-white"><span id="g2-t-resetNo">Nie</span></button>
+                    <button onclick="g2_resetProgress()" class="flex-1 py-3 bg-red-600 hover:bg-red-500 text-white rounded-xl font-bold transition-all shadow-lg"><span id="g2-t-resetYes">Tak</span></button>
+                </div>
+            </div>
+        </div>
+
+        <div id="g2-tutorial-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 g2-modal-overlay">
+            <div class="bg-slate-900 border-2 border-violet-500/50 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-[0_0_50px_rgba(139,92,246,0.3)] relative overflow-hidden">
+                <button onclick="g2_closeTutorialModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors"><i data-lucide="x" class="w-6 h-6"></i></button>
+                <h3 class="text-2xl sm:text-3xl font-black text-white mb-4 flex items-center gap-3"><div class="p-2 bg-violet-600/20 rounded-xl"><i data-lucide="graduation-cap" class="text-violet-400 w-7 h-7"></i></div><span id="g2-t-tutTitle">Krótkie Dzielenie</span></h3>
+                <div class="space-y-4 text-sm sm:text-base text-slate-300">
+                    <p id="g2-t-tutP1" class="font-medium text-indigo-200">Oto jak szybko dzielić:</p>
+                    <div class="bg-slate-800/80 p-4 rounded-2xl font-mono text-3xl sm:text-4xl text-center border border-slate-700 flex flex-col items-center overflow-x-auto">
+                        <div class="flex items-end leading-none">
+                            <div class="flex flex-col items-end">
+                                <div class="flex text-cyan-400 font-bold mb-2"><div class="w-8"></div><div class="w-8 text-center">2</div><div class="w-8 text-center">1</div></div>
+                                <div class="border-t-4 border-violet-500 w-full rounded-full mb-2"></div>
+                                <div class="flex font-bold"><div class="w-8 text-white text-center">7</div><div class="w-8 text-white text-center">1</div><div class="relative w-8 text-white text-center"><span class="absolute -left-2 top-0 text-violet-400 text-lg font-bold">3</span>4</div></div>
+                            </div>
+                            <div class="flex items-center mb-0 ml-2"><div class="text-violet-400 mr-2 pb-1">:</div><div class="text-white font-bold">34</div></div>
+                        </div>
+                    </div>
+                    <ol class="list-decimal pl-5 space-y-3 mt-4 text-slate-300">
+                        <li id="g2-t-tutL1">Ile razy 34 mieści się w 7? Ani razu. Bierzemy dwie cyfry: 71.</li>
+                        <li id="g2-t-tutL2">Ile razy 34 w 71? Mieści się 2 razy. Piszemy 2.</li>
+                        <li id="g2-t-tutL3">Reszta to 3. Dopisujemy do kolejnej cyfry.</li>
+                        <li id="g2-t-tutL4">Ile razy 34 w 34? 1 raz. Gotowe.</li>
+                    </ol>
+                    <div class="mt-6 pt-4 border-t border-slate-700/50 text-center">
+                        <button onclick="g2_closeTutorialModal()" class="px-10 py-3 bg-violet-600 text-white font-bold rounded-xl"><span id="g2-t-tutBtn">Rozumiem!</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="min-h-[100dvh] flex flex-col items-center justify-center p-4 relative z-10 w-full">
+            
+            <div id="g2-profile-screen" class="hidden max-w-md w-full no-print">
+                <div class="text-center mb-6">
+                    <h2 id="g2-t-selectPilot" class="text-3xl font-black text-white tracking-widest drop-shadow-lg mb-2 uppercase">WYBIERZ PILOTA</h2>
+                    <div class="h-1 w-20 bg-indigo-500 mx-auto rounded-full"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-4" id="g2-profile-list"></div>
+            </div>
+
+            <div id="g2-menu-screen" class="hidden max-w-md w-full bg-slate-800/60 backdrop-blur-md rounded-3xl overflow-hidden border border-slate-700/50 no-print">
+                <div class="bg-gradient-to-r from-indigo-600/80 to-purple-700/80 p-6 text-center relative overflow-hidden">
+                    <div class="flex justify-start mb-4 relative z-20">
+                        <button onclick="g2_showScreen('g2-profile-screen')" class="p-2 bg-black/40 hover:bg-black/60 rounded-full border border-white/20 text-white font-bold flex gap-2"><i data-lucide="arrow-left-right"></i> <span id="g2-current-pilot-name-display">...</span></button>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-white to-indigo-200 mb-2 flex justify-center"><i data-lucide="sparkles" class="text-yellow-300 mr-2"></i><span id="g2-t-appTitle">Akademia</span></h1>
+                    
+                    <div class="mt-4 bg-black/30 rounded-2xl p-4 border border-white/10 relative z-10 text-white">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="flex items-center gap-2">
+                                <div id="g2-menu-rank-icon-container" class="p-1.5 rounded-full"><i id="g2-menu-rank-icon" data-lucide="rocket"></i></div>
+                                <span id="g2-menu-rank-title" class="font-bold">...</span>
+                                <button onclick="g2_openResetModal('current')" class="ml-1 text-slate-500 hover:text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                            <div class="flex items-center text-yellow-400 font-bold"><i data-lucide="coins" class="w-5 h-5 mr-1"></i><span id="g2-menu-total-coins">0</span></div>
+                        </div>
+                        <div id="g2-progress-container" class="mt-3">
+                            <div class="flex justify-between text-indigo-200 text-xs mb-1"><span id="g2-t-goal-text">...</span><span id="g2-menu-progress-pct">0%</span></div>
+                            <div class="h-2.5 w-full bg-slate-900/80 rounded-full overflow-hidden"><div id="g2-menu-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-blue-500" style="width: 0%;"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 grid gap-4 text-white">
+                    <div class="flex justify-between bg-slate-900/60 p-1.5 rounded-2xl border border-slate-700/50 mb-2">
+                        <button onclick="g2_setDifficulty(1)" id="g2-btn-diff-1" class="flex-1 py-2 text-sm font-bold rounded-xl"><span id="g2-t-diffEasy">Łatwy</span></button>
+                        <button onclick="g2_setDifficulty(2)" id="g2-btn-diff-2" class="flex-1 py-2 text-sm font-bold rounded-xl"><span id="g2-t-diffMed">Średni</span></button>
+                        <button onclick="g2_setDifficulty(3)" id="g2-btn-diff-3" class="flex-1 py-2 text-sm font-bold rounded-xl"><span id="g2-t-diffHard">Trudny</span></button>
+                    </div>
+
+                    <button onclick="g2_startGame('add')" class="flex items-center p-4 bg-slate-800/80 hover:bg-slate-700/80 rounded-2xl border border-slate-600 text-left">
+                        <div class="bg-blue-600 p-3 rounded-xl"><i data-lucide="rocket"></i></div><div class="ml-4"><h2 id="g2-t-addTitle" class="font-bold">...</h2><p id="g2-t-addDesc" class="text-sm text-indigo-300">...</p></div>
+                    </button>
+                    <button onclick="g2_startGame('sub')" class="flex items-center p-4 bg-slate-800/80 hover:bg-slate-700/80 rounded-2xl border border-slate-600 text-left">
+                        <div class="bg-fuchsia-600 p-3 rounded-xl"><i data-lucide="zap"></i></div><div class="ml-4"><h2 id="g2-t-subTitle" class="font-bold">...</h2><p id="g2-t-subDesc" class="text-sm text-indigo-300">...</p></div>
+                    </button>
+                    <button onclick="g2_startGame('mult')" class="flex items-center p-4 bg-slate-800/80 hover:bg-slate-700/80 rounded-2xl border border-slate-600 text-left">
+                        <div class="bg-amber-600 p-3 rounded-xl"><i data-lucide="asterisk"></i></div><div class="ml-4"><h2 id="g2-t-multTitle" class="font-bold">...</h2><p id="g2-t-multDesc" class="text-sm text-indigo-300">...</p></div>
+                    </button>
+                    <button onclick="g2_startGame('div')" class="flex items-center p-4 bg-slate-800/80 hover:bg-slate-700/80 rounded-2xl border border-slate-600 text-left">
+                        <div class="bg-violet-700 p-3 rounded-xl"><i data-lucide="divide"></i></div><div class="ml-4"><h2 id="g2-t-divTitle" class="font-bold">...</h2><p id="g2-t-divDesc" class="text-sm text-indigo-300">...</p></div>
+                    </button>
+                    <button onclick="g2_startGame('algebra')" class="flex items-center p-4 bg-slate-800/80 hover:bg-slate-700/80 rounded-2xl border border-slate-600 text-left">
+                        <div class="bg-teal-600 p-3 rounded-xl"><i data-lucide="radar"></i></div><div class="ml-4"><h2 id="g2-t-algTitle" class="font-bold">...</h2><p id="g2-t-algDesc" class="text-sm text-indigo-300">...</p></div>
+                    </button>
+                    <button onclick="g2_startGame('sequence')" class="flex items-center p-4 bg-slate-800/80 hover:bg-slate-700/80 rounded-2xl border border-slate-600 text-left">
+                        <div class="bg-cyan-600 p-3 rounded-xl"><i data-lucide="orbit"></i></div><div class="ml-4"><h2 id="g2-t-seqTitle" class="font-bold">...</h2><p id="g2-t-seqDesc" class="text-sm text-indigo-300">...</p></div>
+                    </button>
+                    <button onclick="g2_startGame('chain')" class="flex items-center p-4 bg-slate-800/80 hover:bg-slate-700/80 rounded-2xl border border-slate-600 text-left">
+                        <div class="bg-pink-600 p-3 rounded-xl"><i data-lucide="cpu"></i></div><div class="ml-4"><h2 id="g2-t-chainTitle" class="font-bold">...</h2><p id="g2-t-chainDesc" class="text-sm text-indigo-300">...</p></div>
+                    </button>
+
+                    <div class="mt-2 pt-4 border-t border-slate-700/50">
+                        <button onclick="g2_prepareCertificate()" class="w-full py-3 bg-orange-600 hover:bg-orange-500 rounded-xl font-bold flex justify-center items-center gap-2"><i data-lucide="scroll"></i><span id="g2-t-certBtn">...</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="g2-game-screen" class="hidden w-full max-w-md md:max-w-4xl bg-slate-900/80 sm:rounded-3xl border-x sm:border border-slate-700 flex flex-col min-h-[100dvh] sm:min-h-[500px] no-print">
+                <div class="flex justify-between items-center p-4 bg-slate-800/80 border-b border-slate-700 text-white">
+                    <div class="flex items-center gap-2">
+                        <button onclick="g2_showScreen('g2-menu-screen')" class="p-2 hover:bg-slate-700 rounded-full"><i data-lucide="arrow-left"></i></button>
+                        <button onclick="g2_toggleVisualHelpers()" class="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800/50 hover:bg-slate-700 rounded-full border border-slate-600/50"><i id="g2-helpers-icon" data-lucide="eye" class="w-4 h-4"></i><span id="g2-t-helpersToggle" class="text-[10px] uppercase">...</span></button>
+                        <button id="g2-tutorial-btn" onclick="g2_openTutorialModal()" class="hidden flex items-center px-3 py-1.5 bg-violet-900/40 rounded-full border border-violet-500/50 text-violet-300"><i data-lucide="graduation-cap" class="w-4 h-4 mr-1"></i><span id="g2-t-tutHeaderBtn" class="text-[10px]">Instrukcja</span></button>
+                    </div>
+                    <div id="g2-combo-container" class="hidden text-orange-400 bg-orange-900/40 px-3 py-1 rounded-full text-sm font-bold flex items-center"><i data-lucide="flame" class="w-4 h-4 mr-1"></i>Combo x<span id="g2-combo-value">2</span>!</div>
+                    <div class="text-yellow-400 font-bold bg-black/40 px-3 py-1 rounded-full flex items-center"><i data-lucide="coins" class="w-4 h-4 mr-1"></i><span id="g2-game-session-coins">0</span></div>
+                </div>
+                <div class="w-full bg-slate-800 h-1.5"><div id="g2-game-progress-bar" class="bg-cyan-400 h-full" style="width: 0%;"></div></div>
+                
+                <div class="flex flex-col md:flex-row flex-1">
+                    <div class="flex-1 flex flex-col relative min-h-[250px] p-4 justify-center text-white">
+                        <div id="g2-feedback-correct" class="hidden absolute top-4 left-0 right-0 flex flex-col items-center z-10"><div class="bg-emerald-500/20 px-6 py-2 rounded-full font-bold text-emerald-300 flex items-center border border-emerald-500"><i data-lucide="check" class="mr-2"></i><span id="g2-t-great">...</span></div><div class="text-yellow-400 font-bold text-xl mt-1 animate-bounce">+<span id="g2-earned-just-now">10</span> 🪙</div></div>
+                        <div id="g2-feedback-incorrect" class="hidden absolute top-4 left-0 right-0 flex flex-col items-center z-10"><div class="bg-red-500/20 px-6 py-2 rounded-full font-bold text-red-300 flex items-center border border-red-500"><i data-lucide="x" class="mr-2"></i><span id="g2-t-correctWas">...</span> <span id="g2-correct-answer-display" class="ml-1"></span></div><div id="g2-combo-broken-msg" class="text-slate-400 text-xs mt-1"><span id="g2-t-comboBroken">...</span></div></div>
+                        <div id="g2-question-container" class="flex-1 flex flex-col items-center justify-center w-full z-10"></div>
+                        <p id="g2-question-explanation" class="mt-4 text-indigo-300 text-center text-xs px-4"></p>
+                    </div>
+
+                    <div class="bg-slate-800/60 p-4 md:p-8 md:border-l border-slate-700 w-full md:w-[350px] lg:w-[420px] flex items-center justify-center">
+                        <div class="grid grid-cols-3 gap-3 w-full">
+                            <button onclick="g2_handleNumpad(1)" class="bg-slate-700/80 text-white text-2xl font-bold py-5 rounded-2xl border-b-4 border-slate-900 active:translate-y-1 active:border-b-0 transition-all">1</button>
+                            <button onclick="g2_handleNumpad(2)" class="bg-slate-700/80 text-white text-2xl font-bold py-5 rounded-2xl border-b-4 border-slate-900 active:translate-y-1 active:border-b-0 transition-all">2</button>
+                            <button onclick="g2_handleNumpad(3)" class="bg-slate-700/80 text-white text-2xl font-bold py-5 rounded-2xl border-b-4 border-slate-900 active:translate-y-1 active:border-b-0 transition-all">3</button>
+                            <button onclick="g2_handleNumpad(4)" class="bg-slate-700/80 text-white text-2xl font-bold py-5 rounded-2xl border-b-4 border-slate-900 active:translate-y-1 active:border-b-0 transition-all">4</button>
+                            <button onclick="g2_handleNumpad(5)" class="bg-slate-700/80 text-white text-2xl font-bold py-5 rounded-2xl border-b-4 border-slate-900 active:translate-y-1 active:border-b-0 transition-all">5</button>
+                            <button onclick="g2_handleNumpad(6)" class="bg-slate-700/80 text-white text-2xl font-bold py-5 rounded-2xl border-b-4 border-slate-900 active:translate-y-1 active:border-b-0 transition-all">6</button>
+                            <button onclick="g2_handleNumpad(7)" class="bg-slate-700/80 text-white text-2xl font-bold py-5 rounded-2xl border-b-4 border-slate-900 active:translate-y-1 active:border-b-0 transition-all">7</button>
+                            <button onclick="g2_handleNumpad(8)" class="bg-slate-700/80 text-white text-2xl font-bold py-5 rounded-2xl border-b-4 border-slate-900 active:translate-y-1 active:border-b-0 transition-all">8</button>
+                            <button onclick="g2_handleNumpad(9)" class="bg-slate-700/80 text-white text-2xl font-bold py-5 rounded-2xl border-b-4 border-slate-900 active:translate-y-1 active:border-b-0 transition-all">9</button>
+                            <button onclick="g2_handleBackspace()" class="bg-slate-900/80 text-slate-300 text-2xl font-bold py-5 rounded-2xl border-b-4 border-black active:translate-y-1 active:border-b-0 transition-all flex justify-center items-center">⌫</button>
+                            <button onclick="g2_handleNumpad(0)" class="bg-slate-700/80 text-white text-2xl font-bold py-5 rounded-2xl border-b-4 border-slate-900 active:translate-y-1 active:border-b-0 transition-all">0</button>
+                            <button id="g2-submit-btn" onclick="g2_checkAnswer()" class="bg-emerald-600 text-white text-2xl font-bold py-5 rounded-2xl border-b-4 border-emerald-900 active:translate-y-1 active:border-b-0 disabled:opacity-50 transition-all" disabled>OK</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="g2-result-screen" class="hidden max-w-md w-full bg-slate-800/60 rounded-3xl p-8 text-center text-white no-print">
+                <i data-lucide="trophy" class="w-20 h-20 mx-auto text-yellow-400 mb-6"></i>
+                <h2 id="g2-t-missionComplete" class="text-3xl font-extrabold mb-2">...</h2>
+                <p class="text-lg text-indigo-200 mb-4"><span id="g2-t-yourScore">...</span> <span id="g2-result-score" class="font-bold text-cyan-400">0</span> / 5</p>
+                <div class="bg-black/40 rounded-2xl p-4 mb-6">
+                    <p class="text-yellow-400 font-bold flex justify-center items-center"><i data-lucide="coins" class="w-6 h-6 mr-2"></i><span id="g2-t-coinsEarned">...</span> <span class="text-2xl ml-2">+<span id="g2-result-coins">0</span></span></p>
+                </div>
+                <div id="g2-result-stars" class="flex justify-center gap-2 mb-8"></div>
+                <button onclick="g2_showScreen('g2-menu-screen')" class="w-full py-4 bg-blue-600 rounded-2xl font-bold"><span id="g2-t-backToBase">...</span></button>
+            </div>
+
+            <div id="g2-certificate-screen" class="hidden max-w-md w-full bg-slate-800/80 rounded-3xl p-6 text-white no-print">
+                <button onclick="g2_showScreen('g2-menu-screen')" class="mb-4 text-indigo-300"><i data-lucide="arrow-left"></i></button>
+                <h2 class="text-xl font-bold mb-4"><i data-lucide="scroll" class="w-6 h-6 inline mr-2 text-yellow-400"></i><span id="g2-t-certCreator">...</span></h2>
+                <div class="space-y-4 text-left">
+                    <div><label id="g2-t-cadetName" class="block text-sm mb-1">...</label><input id="g2-input-student" type="text" class="w-full p-3 rounded-xl bg-slate-900/80 text-white" /></div>
+                    <div><label id="g2-t-commanderName" class="block text-sm mb-1">...</label><input id="g2-input-teacher" type="text" class="w-full p-3 rounded-xl bg-slate-900/80 text-white" /></div>
+                </div>
+                <div class="bg-slate-900/50 rounded-xl p-4 mt-4 border border-slate-700">
+                    <div class="flex justify-between mb-2"><span id="g2-t-currentRank">...</span><span id="g2-cert-rank-display" class="font-bold">...</span></div>
+                    <div class="flex justify-between mb-4"><span id="g2-t-solvedTasks">...</span><span id="g2-cert-solved-display" class="font-bold text-yellow-400">0</span></div>
+                    <div id="g2-cert-breakdown" class="grid grid-cols-2 gap-2 text-xs text-slate-300"></div>
+                </div>
+                <button onclick="g2_handlePrint()" class="w-full mt-4 py-4 bg-emerald-600 rounded-xl font-bold"><i data-lucide="printer" class="inline w-5 h-5 mr-2"></i><span id="g2-t-printBtn">...</span></button>
+            </div>
+        </div>
+
+        <div id="g2-diploma-print-area" class="hidden">
+            <img class="print-bg-img" src="https://images.unsplash.com/photo-1541185933-ef5d8ed016c2?auto=format&fit=crop&w=1200&q=80">
+            <div class="print-bg-overlay"></div>
+            <div class="print-diploma-border">
+                <div style="text-align: center; margin-top: 2rem; width: 100%;">
+                    <h1 id="g2-p-certWord" class="print-title">CERTYFIKAT</h1><h2 id="g2-p-certSub" class="print-subtitle">...</h2>
+                    <p id="g2-p-receives" class="print-text mt-4">...</p><div id="g2-p-student" style="font-family: Cinzel; font-size: 3.5rem; color: #f8fafc; border-bottom: 2px solid #d4af37; padding:0 2rem; margin-bottom:1rem;"></div>
+                    <p id="g2-p-achievedRank" class="print-text">...</p><div id="g2-p-rank" class="print-rank-value">...</div>
+                    <p id="g2-p-solvedCorrectly" class="print-text">...</p><div id="g2-p-solved" class="print-solved-value">0</div>
+                    <div id="g2-p-breakdown" style="display:flex; gap:1rem; justify-content:center; color:#94a3b8; font-size:0.9rem;"></div>
+                </div>
+                <div class="print-footer">
+                    <div style="width: 30%;"><p class="print-text" style="color:#f8fafc"><span id="g2-p-missionDate"></span> <span id="g2-p-date"></span></p></div>
+                    <div style="width: 40%; text-align: center;"><div style="border-bottom:1px solid #d4af37; width:200px; margin:0 auto;"></div><p id="g2-p-commander-text" style="color:#d4af37; font-size:0.75rem; margin-bottom:0.5rem;"></p><p id="g2-p-teacher" style="color:#f8fafc; font-family:Cinzel; font-size:1.1rem;"></p></div>
+                    <div style="width: 30%; text-align: right;"><div style="border-bottom:1px solid #d4af37; width:200px; margin-left:auto;"></div><p style="color:#f8fafc; font-family:Cinzel; font-size:1rem; margin-top:0.5rem">Mirosław Józef "Miras"</p></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="game3-wrapper" class="hidden">
+        <button onclick="closeAllGames()" class="fixed top-4 left-4 z-[9999] bg-indigo-950/40 p-3 rounded-full border border-cyan-500/50 shadow-[0_0_15px_rgba(34,211,238,0.3)] backdrop-blur-sm hover:border-cyan-400 hover:scale-105 transition-all text-white font-bold flex items-center gap-2 no-print" title="Wróć do bazy">
+            <i class="fa-solid fa-arrow-left"></i> <span class="hidden sm:inline" data-lp-i18n="back_to_base">Wróć do bazy</span>
+        </button>
+
+        <div class="space-bg print:hidden"></div>
+        <div id="root" class="w-full"></div>
+    </div>
+
+    <div id="game4-wrapper" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:20;">
+        <button onclick="closeAllGames()" style="position:fixed;top:16px;left:16px;z-index:9999;background:rgba(13,14,27,0.8);padding:12px 18px;border-radius:50px;border:1px solid rgba(34,211,238,0.5);box-shadow:0 0 15px rgba(34,211,238,0.3);backdrop-filter:blur(8px);color:white;font-weight:bold;cursor:pointer;display:flex;align-items:center;gap:8px;font-family:sans-serif;font-size:14px;" title="Wróć do bazy">
+            &#8592; <span data-lp-i18n="back_to_base">Wróć do bazy</span>
+        </button>
+        <iframe id="game4-iframe" style="width:100%;height:100%;border:none;" allow="autoplay" title="Percepcja Orbitalna"></iframe>
+    </div>
+
+    <script>
+        // =========================================
+        // GLOBALNY SYSTEM JĘZYKÓW NA STRONIE GŁÓWNEJ
+        // =========================================
+        const lp_i18n = {
+            pl: {
+                title: "Sprytne Dzieci", subtitle: "Kosmiczna baza mądrej zabawy!",
+                g1_nav: "Gra 1", g2_nav: "Gra 2", g3_nav: "Gra 3", g4_nav: "Gra 4",
+                g1_title: "Podstawy i Energia", g1_desc: "Dodawanie, odejmowanie i klocki energetyczne dla Kadetów.", g1_btn: "Graj (Gra 1)",
+                g2_title: "Kosmiczna Akademia", g2_desc: "Trudniejsze wyzwania: dzielenie pisemne, algebra i ciągi planetarne.", g2_btn: "Graj (Gra 2)",
+                g3_title: "Kosmiczne Ułamki", g3_desc: "Wizualizacja ułamków, Księżycowa Pizza, Gwiezdna Czekolada!", g3_btn: "Graj (Gra 3)",
+                g4_title: "Percepcja Orbitalna", g4_desc: "Wyobraźnia przestrzenna — buduj i analizuj modele 3D z klocków!", g4_btn: "Graj (Gra 4)",
+                footer: "© 2026 sprytnedzieci.com.pl - Baw się i ucz z nami na orbicie!",
+                back_to_base: "Wróć do bazy"
+            },
+            is: {
+                title: "Kláru Krakkarnir", subtitle: "Geimstöð snjallrar skemmtunar!",
+                g1_nav: "Leikur 1", g2_nav: "Leikur 2", g3_nav: "Leikur 3", g4_nav: "Leikur 4",
+                g1_title: "Grunnur & Orka", g1_desc: "Samlagning, frádráttur og orkukubbar fyrir Geimfara.", g1_btn: "Spila (Leikur 1)",
+                g2_title: "Geimakademían", g2_desc: "Erfiðari áskoranir: deiling, algebru og raðir.", g2_btn: "Spila (Leikur 2)",
+                g3_title: "Geimbrot", g3_desc: "Sjónræn brot, Tunglpítsa, Stjörnusúkkulaði!", g3_btn: "Spila (Leikur 3)",
+                g4_title: "Sporbrautarskynjun", g4_desc: "Rýmisgreind — byggðu og greindu þrívíddarlíkön!", g4_btn: "Spila (Leikur 4)",
+                footer: "© 2026 sprytnedzieci.com.pl - Lærðu og leiktu á sporbraut!",
+                back_to_base: "Aftur í stöðina"
+            },
+            en: {
+                title: "Smart Kids", subtitle: "Space base of smart fun!",
+                g1_nav: "Game 1", g2_nav: "Game 2", g3_nav: "Game 3", g4_nav: "Game 4",
+                g1_title: "Basics & Energy", g1_desc: "Addition, subtraction, and energy blocks for Cadets.", g1_btn: "Play (Game 1)",
+                g2_title: "Space Academy", g2_desc: "Harder challenges: division, algebra, and planetary sequences.", g2_btn: "Play (Game 2)",
+                g3_title: "Space Fractions", g3_desc: "Fraction visualization, Moon Pizza, Star Chocolate!", g3_btn: "Play (Game 3)",
+                g4_title: "Orbital Perception", g4_desc: "Spatial reasoning — build and analyze 3D models!", g4_btn: "Play (Game 4)",
+                footer: "© 2026 sprytnedzieci.com.pl - Play and learn in orbit!",
+                back_to_base: "Back to base"
+            }
+        };
+
+        let globalLang = localStorage.getItem('global_lang') || 'pl';
+
+        function setGlobalLang(lang) {
+            globalLang = lang;
+            localStorage.setItem('global_lang', lang);
+            localStorage.setItem('spatialTestLang', lang); // Dla Gry 4
+            
+            // Stylizacja aktywnych flag na ekranie głównym
+            ['pl', 'is', 'en'].forEach(l => {
+                const btn = document.getElementById(`global-lang-${l}`);
+                if(btn) {
+                    if (l === lang) {
+                        btn.classList.add('border-cyan-400', 'scale-110');
+                        btn.classList.remove('border-transparent', 'opacity-60', 'grayscale');
+                    } else {
+                        btn.classList.remove('border-cyan-400', 'scale-110');
+                        btn.classList.add('border-transparent', 'opacity-60', 'grayscale');
+                    }
+                }
+            });
+
+            // Tłumaczenie landing page'a
+            document.querySelectorAll('[data-lp-i18n]').forEach(el => {
+                const key = el.getAttribute('data-lp-i18n');
+                if (lp_i18n[lang] && lp_i18n[lang][key]) {
+                    el.innerHTML = lp_i18n[lang][key];
+                }
+            });
+
+            // Wysyłanie eventu globalnego (dla React - Gra 3)
+            window.dispatchEvent(new CustomEvent('globalLangChanged', { detail: lang }));
+            
+            // Aktualizacja uruchomionych gier Vanilla JS
+            if (typeof setLang === 'function') setLang(lang); // Gra 1
+            if (typeof g2_setLang === 'function') g2_setLang(lang); // Gra 2
+        }
+
+        // =========================================
+        // LOGIKA NAWIGACJI STRONY GŁÓWNEJ
+        // =========================================
+        function closeAllGames() {
+            document.getElementById('game1-wrapper').classList.remove('active');
+            document.getElementById('g2-game-wrapper').classList.remove('active');
+            document.getElementById('game3-wrapper').classList.remove('active');
+            var g4 = document.getElementById('game4-wrapper');
+            if (g4) {
+                g4.style.display = 'none';
+                var fr = document.getElementById('game4-iframe');
+                if (fr) { fr.src = 'about:blank'; }
+            }
+            document.getElementById('landing-page').style.display = 'flex';
+            document.querySelector('.main-bg').style.display = 'block';
+        }
+
+        function openGame1(e) {
+            if(e) e.preventDefault();
+            document.getElementById('landing-page').style.display = 'none';
+            document.querySelector('.main-bg').style.display = 'none';
+            document.getElementById('g2-game-wrapper').classList.remove('active');
+            document.getElementById('game3-wrapper').classList.remove('active');
+            
+            document.getElementById('game1-wrapper').classList.add('active');
+            window.dispatchEvent(new Event('resize'));
+            
+            // Inicjalizacja z ustawionym globalnym językiem
+            setLang(globalLang);
+
+            if (currentPlayerIndex === -1) {
+                showPlayerScreen();
+            } else {
+                showMenu();
+            }
+        }
+
+        function openGame2(e) {
+            if(e) e.preventDefault();
+            document.getElementById('landing-page').style.display = 'none';
+            document.querySelector('.main-bg').style.display = 'none';
+            document.getElementById('game1-wrapper').classList.remove('active');
+            document.getElementById('game3-wrapper').classList.remove('active');
+            
+            document.getElementById('g2-game-wrapper').classList.add('active');
+            if(window.lucide) lucide.createIcons();
+            
+            // Inicjalizacja z ustawionym globalnym językiem
+            g2_setLang(globalLang);
+
+            if (g2_activeIdx === -1) {
+                g2_showScreen('g2-profile-screen');
+            } else {
+                g2_showScreen('g2-menu-screen');
+            }
+        }
+
+        function openGame3(e) {
+            if(e) e.preventDefault();
+            document.getElementById('landing-page').style.display = 'none';
+            document.querySelector('.main-bg').style.display = 'none';
+            document.getElementById('game1-wrapper').classList.remove('active');
+            document.getElementById('g2-game-wrapper').classList.remove('active');
+            
+            document.getElementById('game3-wrapper').classList.add('active');
+            window.dispatchEvent(new Event('resize'));
+        }
+        function openGame4(e) {
+            if(e) e.preventDefault();
+            document.getElementById('landing-page').style.display = 'none';
+            document.querySelector('.main-bg').style.display = 'none';
+            document.getElementById('game1-wrapper').classList.remove('active');
+            document.getElementById('g2-game-wrapper').classList.remove('active');
+            document.getElementById('game3-wrapper').classList.remove('active');
+
+            document.getElementById('game4-wrapper').style.display = 'block';
+
+            // UWAGA: Z gry nr 4 (iFrame) wycięto panel z flagami. Język dziedziczy z localStorage('global_lang').
+            var game4Html = "<!DOCTYPE html>\n<html lang=\"pl\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Percepcja Orbitalna<\/title>\n    <script src=\"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js\"><\/script>\n    <link href=\"https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@400;600;800&display=swap\" rel=\"stylesheet\">\n    <style>\n        :root {\n            --bg-deep: #0d0e1b;\n            --panel-bg: #1a1b2e;\n            --panel-border: #2c2f48;\n            --accent-blue: #4d5dff;\n            --accent-gold: #ffca28;\n            --accent-red: #ff4d4d;\n            --text-main: #ffffff;\n            --text-muted: #8b8ea5;\n        }\n\n        body {\n            margin: 0;\n            display: flex;\n            flex-direction: column;\n            align-items: center;\n            justify-content: flex-start;\n            height: 100vh;\n            overflow: hidden; \n            background: transparent;\n            font-family: 'Inter', sans-serif;\n            color: var(--text-main);\n            user-select: none;\n        }\n\n        #spaceBackground { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; }\n        .designer-credit { position: absolute; bottom: 15px; right: 20px; font-family: 'Inter', sans-serif; font-size: 0.65rem; color: rgba(255, 255, 255, 0.25); z-index: 100; text-transform: uppercase; letter-spacing: 1px; pointer-events: none; }\n        .designer-credit strong { color: rgba(255, 202, 40, 0.4); font-weight: 600; letter-spacing: 0; }\n        h1 { font-family: 'Orbitron', sans-serif; color: var(--text-main); margin: 15px 0 5px 0; font-size: 1.8rem; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 0 10px rgba(77, 93, 255, 0.5); flex-shrink: 0; }\n        #instructions { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; flex-shrink: 0; }\n        .main-wrapper { display: flex; flex-direction: row; width: 95vw; max-width: 1600px; gap: 20px; flex: 1; min-height: 0; margin-bottom: 20px; }\n        .sidebar { display: flex; flex-direction: column; width: 300px; flex-shrink: 0; gap: 15px; height: 100%; overflow-y: auto; padding-right: 5px; }\n        .sidebar::-webkit-scrollbar { width: 6px; }\n        .sidebar::-webkit-scrollbar-track { background: transparent; }\n        .sidebar::-webkit-scrollbar-thumb { background: var(--panel-border); border-radius: 3px; }\n        .sidebar::-webkit-scrollbar-thumb:hover { background: var(--accent-blue); }\n        .glass-panel { background-color: rgba(26, 27, 46, 0.85); backdrop-filter: blur(12px); border: 1px solid var(--panel-border); border-radius: 16px; padding: 20px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); display: flex; flex-direction: column; align-items: stretch; gap: 15px; box-sizing: border-box; z-index: 10; }\n        .separator { width: 100%; height: 1px; background: var(--panel-border); margin: 5px 0; }\n        .panel-section { display: flex; flex-direction: column; align-items: center; gap: 8px; }\n        #blockCountPanel { display: flex; flex-direction: column; align-items: center; gap: 5px; }\n        .count-title { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }\n        #blockCount { font-size: 1.4rem; font-weight: 800; color: var(--accent-gold); display: flex; align-items: center; gap: 8px; text-shadow: 0 0 15px rgba(255, 202, 40, 0.3); }\n        select { padding: 10px 15px; border-radius: 8px; border: 1px solid var(--panel-border); background-color: var(--bg-deep); color: var(--text-main); font-family: 'Orbitron', sans-serif; font-size: 0.9rem; cursor: pointer; outline: none; width: 100%; box-sizing: border-box; transition: all 0.3s ease; }\n        select:focus { border-color: var(--accent-blue); box-shadow: 0 0 10px rgba(77, 93, 255, 0.3); }\n        input[type=\"number\"] { width: 60px; padding: 8px; border-radius: 8px; border: 1px solid var(--panel-border); background-color: var(--bg-deep); color: var(--text-main); font-family: 'Inter', sans-serif; font-size: 0.9rem; text-align: center; outline: none; transition: all 0.3s ease; box-sizing: border-box; }\n        input[type=\"number\"]:focus { border-color: var(--accent-red); box-shadow: 0 0 10px rgba(255, 77, 77, 0.3); }\n        .inline-control { display: flex; flex-direction: row; justify-content: space-between; align-items: center; width: 100%; }\n        input[type=\"color\"] { -webkit-appearance: none; border: 1px solid var(--panel-border); background: var(--bg-deep); width: 45px; height: 35px; border-radius: 8px; cursor: pointer; padding: 2px; transition: all 0.3s ease; }\n        input[type=\"color\"]:focus, input[type=\"color\"]:hover { border-color: var(--accent-blue); box-shadow: 0 0 10px rgba(77, 93, 255, 0.3); }\n        input[type=\"color\"]::-webkit-color-swatch-wrapper { padding: 0; }\n        input[type=\"color\"]::-webkit-color-swatch { border: none; border-radius: 6px; }\n        #controls { display: flex; flex-direction: column; gap: 12px; width: 100%; z-index: 10; }\n        button { width: 100%; padding: 14px 15px; background-color: var(--panel-bg); color: var(--text-main); border: 1px solid var(--panel-border); border-radius: 12px; cursor: pointer; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.95rem; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }\n        button:hover { background-color: #242640; transform: translateY(-2px); }\n        button:active { transform: translateY(1px); }\n        .active-mode { background-color: rgba(77, 93, 255, 0.15) !important; border-color: var(--accent-blue) !important; color: #ffffff; box-shadow: 0 0 15px rgba(77, 93, 255, 0.3); }\n        #resetModelBtn { border-color: rgba(255, 77, 77, 0.3); margin-top: 10px; }\n        #resetModelBtn:hover { background-color: rgba(255, 77, 77, 0.15); border-color: var(--accent-red); box-shadow: 0 0 15px rgba(255, 77, 77, 0.3); }\n        #printBtn { border-color: rgba(255, 202, 40, 0.3); color: var(--accent-gold); }\n        #printBtn:hover { background-color: rgba(255, 202, 40, 0.15); border-color: var(--accent-gold); box-shadow: 0 0 15px rgba(255, 202, 40, 0.3); }\n        #helpBtn { border-color: rgba(160, 160, 192, 0.3); color: var(--text-muted); margin-top: 5px; }\n        #helpBtn:hover { background-color: rgba(160, 160, 192, 0.1); border-color: var(--text-main); color: var(--text-main); box-shadow: 0 0 15px rgba(255, 255, 255, 0.1); }\n        .form-group { display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 12px; width: 100%; }\n        .form-group label { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }\n        .form-group input[type=\"text\"] { width: 100%; padding: 12px 15px; border-radius: 8px; border: 1px solid var(--panel-border); background-color: var(--bg-deep); color: var(--text-main); font-family: 'Inter', sans-serif; font-size: 0.95rem; outline: none; box-sizing: border-box; transition: all 0.3s ease; }\n        .form-group input[type=\"text\"]:focus { border-color: var(--accent-gold); box-shadow: 0 0 10px rgba(255, 202, 40, 0.3); }\n        #printArea { display: none; }\n        @media print {\n            @page { size: A4 portrait; margin: 0; }\n            html, body { background: white !important; color: #111827 !important; margin: 0 !important; padding: 0 !important; width: 100%; height: 100%; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }\n            #spaceBackground { display: none !important; }\n            body > *:not(#printArea) { display: none !important; }\n            .designer-credit { display: none !important; }\n            #printArea { display: flex !important; flex-direction: column; justify-content: flex-start; position: absolute; top: 0; left: 0; width: 100vw; min-height: 100vh; padding: 15mm; box-sizing: border-box; background-image: radial-gradient(#cbd5e1 1.5px, transparent 1.5px) !important; background-size: 25px 25px !important; font-family: 'Inter', sans-serif; }\n            .print-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #4d5dff !important; padding-bottom: 10px; margin-bottom: 15px; background: rgba(255, 255, 255, 0.9) !important; padding: 15px; border-radius: 12px; }\n            .print-title { font-family: 'Orbitron', sans-serif; font-size: 1.6rem; margin: 0; color: #111827 !important; font-weight: 700; }\n            .print-info { text-align: right; font-size: 1rem; }\n            .print-info p { margin: 3px 0; }\n            .print-img-wrapper { flex-grow: 1; display: flex; justify-content: center; align-items: center; background: white !important; border: 2px solid #e5e7eb !important; border-radius: 12px !important; padding: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.05) !important; margin-bottom: 15px; }\n            #printImage { max-width: 100%; max-height: 60vh; object-fit: contain; }\n            .print-footer { padding: 15px; border: 2px dashed #9ca3af !important; border-radius: 12px !important; background: rgba(255,255,255,0.95) !important; min-height: 120px; }\n            .print-footer p { margin: 0; font-weight: 600; color: #4b5563 !important; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }\n            .print-designer-credit { text-align: center; font-size: 0.6rem; color: #9ca3af !important; margin-top: 10px; text-transform: uppercase; letter-spacing: 1px; }\n        }\n        #container { flex-grow: 1; height: 100%; background: radial-gradient(circle at center, #16182b 0%, #080911 100%); border-radius: 20px; border: 1px solid var(--panel-border); box-shadow: inset 0 0 50px rgba(0,0,0,0.5), 0 15px 40px rgba(0,0,0,0.4); touch-action: none; overflow: hidden; position: relative; }\n        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; z-index: 1000; }\n        .modal-content { max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto; margin: auto; position: relative; }\n        .modal-content h2 { margin: 0 0 10px 0; font-family: 'Orbitron', sans-serif; color: var(--accent-gold); font-size: 1.5rem; text-align: center; }\n        .modal-content ul { padding-left: 20px; line-height: 1.8; font-size: 0.95rem; color: #d0d0e0; }\n        .modal-content li { margin-bottom: 12px; }\n        .modal-content li strong { color: var(--text-main); }\n        .close-x { position: absolute; top: 15px; right: 20px; font-size: 2rem; color: var(--text-muted); cursor: pointer; line-height: 1; transition: all 0.2s ease; font-weight: bold; user-select: none; }\n        .close-x:hover { color: var(--accent-red); transform: scale(1.1); }\n        @media (max-width: 900px) { body { height: auto; min-height: 100vh; overflow: auto; } .main-wrapper { flex-direction: column; align-items: center; flex: none; height: auto; } .sidebar { width: 100%; height: auto; overflow-y: visible; } #controls { flex-direction: row; flex-wrap: wrap; } button { flex: 1; min-width: calc(50% - 10px); } #container { width: 100%; height: 50vh; min-height: 400px; } }\n    <\/style>\n<\/head>\n<body>\n    <canvas id=\"spaceBackground\"><\/canvas>\n\n    <h1 data-i18n=\"appTitle\">Percepcja Orbitalna<\/h1>\n    <div id=\"instructions\" data-i18n=\"appSubtitle\">Zarz\u0105dzanie modu\u0142ami stacji<\/div>\n    \n    <div class=\"main-wrapper\">\n        <div class=\"sidebar\">\n            <div class=\"glass-panel\">\n                <div class=\"panel-section\" style=\"width: 100%;\">\n                    <span class=\"count-title\" data-i18n=\"sectorSize\">Rozmiar Sektora<\/span>\n                    <select id=\"gridSizeSelect\">\n                        <option value=\"3\">3x3x3<\/option>\n                        <option value=\"4\" selected>4x4x4<\/option>\n                        <option value=\"5\">5x5x5<\/option>\n                        <option value=\"6\">6x6x6<\/option>\n                        <option value=\"7\">7x7x7<\/option>\n                        <option value=\"8\">8x8x8<\/option>\n                        <option value=\"9\">9x9x9<\/option>\n                        <option value=\"10\">10x10x10<\/option> \n                    <\/select>\n                <\/div>\n                <div class=\"separator\"><\/div>\n                <div class=\"inline-control\">\n                    <span class=\"count-title\" data-i18n=\"moduleColor\">Kolor Modu\u0142u<\/span>\n                    <input type=\"color\" id=\"blockColorPicker\" value=\"#1e2235\">\n                <\/div>\n                <div class=\"inline-control\">\n                    <span class=\"count-title\" data-i18n=\"gridColor\">Kolor Siatki<\/span>\n                    <input type=\"color\" id=\"gridColorPicker\" value=\"#00ffff\">\n                <\/div>\n                <div class=\"separator\"><\/div>\n                <div class=\"inline-control\">\n                    <label for=\"showGridCheckbox\" class=\"count-title\" style=\"cursor: pointer; margin: 0;\" data-i18n=\"gridVisibility\">Widoczno\u015b\u0107 Siatki<\/label>\n                    <input type=\"checkbox\" id=\"showGridCheckbox\" style=\"width: 22px; height: 22px; cursor: pointer; accent-color: var(--accent-blue);\" checked>\n                <\/div>\n                <div class=\"inline-control\">\n                    <label for=\"printGridCheckbox\" class=\"count-title\" style=\"cursor: pointer; margin: 0;\" data-i18n=\"printGrid\">Drukuj Siatk\u0119<\/label>\n                    <input type=\"checkbox\" id=\"printGridCheckbox\" style=\"width: 22px; height: 22px; cursor: pointer; accent-color: var(--accent-gold);\" checked>\n                <\/div>\n                <div class=\"separator\" id=\"separator-random\"><\/div>\n                <div class=\"inline-control\" id=\"randomRemovePanel\">\n                    <span class=\"count-title\" id=\"randomRemoveLabel\" data-i18n=\"randomRemove\" title=\"Usuwa wybran\u0105 ilo\u015b\u0107 modu\u0142\u00f3w w jednym sp\u00f3jnym kawa\u0142ku (obok siebie)\">Losowe wyci\u0119cie<\/span>\n                    <div style=\"display: flex; gap: 8px; align-items: center;\">\n                        <input type=\"number\" id=\"randomRemoveCount\" min=\"1\" value=\"10\" title=\"Ilo\u015b\u0107 do usuni\u0119cia\">\n                        <button id=\"randomRemoveBtn\" data-i18n=\"btnRemove\" style=\"padding: 8px 12px; margin: 0; width: auto; font-size: 0.8rem; background-color: rgba(255, 77, 77, 0.15); border-color: var(--accent-red); color: white;\">Usu\u0144<\/button>\n                    <\/div>\n                <\/div>\n                <div class=\"separator\" id=\"separator-count\"><\/div>\n                <div id=\"blockCountPanel\">\n                    <span class=\"count-title\" data-i18n=\"moduleStatus\">Stan Modu\u0142\u00f3w<\/span>\n                    <div id=\"blockCount\">\n                        <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"color: var(--accent-gold);\"><path d=\"M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z\"><\/path><polyline points=\"3.27 6.96 12 12.01 20.73 6.96\"><\/polyline><line x1=\"12\" y1=\"22.08\" x2=\"12\" y2=\"12\"><\/line><\/svg>\n                        <span id=\"countText\">0 / 1000<\/span>\n                    <\/div>\n                <\/div>\n            <\/div>\n            <div id=\"controls\">\n                <button id=\"studentModeBtn\" style=\"border-color: rgba(77, 93, 255, 0.4); color: #b3baff;\">\n                    <span data-i18n=\"studentModeText\">\ud83c\udf93 Tryb Ucznia:<\/span> <strong id=\"studentModeStatus\">WY\u0141\u0104CZONY<\/strong>\n                <\/button>\n                <button id=\"rotateModeBtn\" class=\"active-mode\" data-i18n=\"btnRotate\">Obr\u00f3\u0107 (Domy\u015blne)<\/button>\n                <button id=\"addModeBtn\" data-i18n=\"btnAddMode\">Dodaj Modu\u0142<\/button>\n                <button id=\"removeModeBtn\" data-i18n=\"btnRemoveMode\">Usu\u0144 Modu\u0142<\/button>\n                <button id=\"resetModelBtn\" data-i18n=\"btnReset\">Resetuj Model<\/button>\n                <button id=\"printBtn\" data-i18n=\"btnPrint\">Drukuj Projekt<\/button>\n                <button id=\"helpBtn\" data-i18n=\"btnHelp\">\ud83d\udcd6 Jak korzysta\u0107?<\/button>\n            <\/div>\n        <\/div>\n        <div id=\"container\">\n            <div class=\"designer-credit\" data-i18n=\"designer\">Projektant Aplikacji: <strong>Miros\u0142aw J\u00f3zef Miras<\/strong><\/div>\n        <\/div>\n    <\/div>\n    <div id=\"printSetupModal\" class=\"modal-overlay\">\n        <div class=\"glass-panel modal-content\">\n            <div id=\"closePrintX\" class=\"close-x\">&times;<\/div>\n            <h2 style=\"margin-top: 5px; color: var(--accent-gold);\" data-i18n=\"printSetupTitle\">Konfiguracja Wydruku<\/h2>\n            <div class=\"separator\"><\/div>\n            <p style=\"text-align: center; color: var(--text-muted); margin: 20px 0; font-size: 0.95rem; line-height: 1.5;\" data-i18n=\"printManualInfo\">\n                Karta pracy zostanie wygenerowana z wykropkowanym miejscem do r\u0119cznego wpisania imienia ucznia, klasy oraz daty.\n            <\/p>\n            <div style=\"display: flex; gap: 10px; margin-top: 25px;\">\n                <button id=\"cancelPrintBtn\" style=\"flex: 1; background-color: var(--panel-bg); border-color: var(--panel-border); color: var(--text-main);\" data-i18n=\"btnCancel\">Anuluj<\/button>\n                <button id=\"confirmPrintBtn\" style=\"flex: 1; background-color: rgba(255, 202, 40, 0.15); border-color: var(--accent-gold); color: var(--accent-gold);\" data-i18n=\"btnConfirmPrint\">Drukuj<\/button>\n            <\/div>\n        <\/div>\n    <\/div>\n    <div id=\"printArea\">\n        <div class=\"print-header\">\n            <div>\n                <h2 class=\"print-title\" id=\"displayTaskTitle\">Percepcja Orbitalna<\/h2>\n            <\/div>\n            <div class=\"print-info\">\n                <p><strong data-i18n=\"studentLabel\">Ucze\u0144 / Imi\u0119:<\/strong> ...........................................................<\/p>\n                <p><strong data-i18n=\"teacherLabel\">Nauczyciel / Klasa:<\/strong> ...........................................................<\/p>\n                <p><strong data-i18n=\"printDate\">Data:<\/strong> ...........................................................<\/p>\n            <\/div>\n        <\/div>\n        <div class=\"print-img-wrapper\">\n            <img id=\"printImage\" src=\"\" alt=\"Wydruk Twojego projektu\">\n        <\/div>\n        <div class=\"print-footer\">\n            <p data-i18n=\"printNotes\">Miejsce na obliczenia / notatki:<\/p>\n        <\/div>\n        <div class=\"print-designer-credit\" data-i18n=\"designer\">Projektant Aplikacji: <strong>Miros\u0142aw J\u00f3zef Miras<\/strong><\/div>\n    <\/div>\n    <div id=\"helpModal\" class=\"modal-overlay\">\n        <div class=\"glass-panel modal-content\">\n            <div id=\"closeHelpX\" class=\"close-x\">&times;<\/div>\n            <h2 style=\"margin-top: 5px;\" data-i18n=\"helpTitle\">\ud83d\udcd6 Jak korzysta\u0107?<\/h2>\n            <div class=\"separator\"><\/div>\n            <ul>\n                <li data-i18n=\"help1\"><strong>Rozmiar Sektora:<\/strong> Zmienia wielko\u015b\u0107 przestrzeni roboczej. <em>Uwaga: zmiana resetuje model!<\/em><\/li>\n                <li data-i18n=\"help2\"><strong>Obr\u00f3\u0107:<\/strong> Tryb nawigacji. Przeci\u0105gnij wska\u017anikiem po p\u0142\u00f3tnie, aby obr\u00f3ci\u0107 stacj\u0119, oraz u\u017cyj k\u00f3\u0142ka myszy do przybli\u017cania/oddalania.<\/li>\n                <li data-i18n=\"help3\"><strong>Dodaj Modu\u0142:<\/strong> Kliknij na puste pole lub \u015bcian\u0119 istniej\u0105cego klocka, aby dobudowa\u0107 nowy modu\u0142 w wybranym kolorze.<\/li>\n                <li data-i18n=\"help4\"><strong>Usu\u0144 Modu\u0142:<\/strong> Kliknij na dowolny klocek stacji, aby go zdemontowa\u0107.<\/li>\n                <li data-i18n=\"help5\"><strong>Widoczno\u015b\u0107 Siatki:<\/strong> W\u0142\u0105cza lub wy\u0142\u0105cza linie pomocnicze (przydatne do podziwiania gotowego modelu).<\/li>\n                <li data-i18n=\"help6\"><strong>Losowe Wyci\u0119cie:<\/strong> Wpisz ilo\u015b\u0107 klock\u00f3w i kliknij \"Usu\u0144\", by b\u0142yskawicznie usun\u0105\u0107 sp\u00f3jn\u0105 grup\u0119 klock\u00f3w (tworz\u0105c wyrw\u0119/brakuj\u0105cy kawa\u0142ek jak w klasycznych testach przestrzennych).<\/li>\n                <li data-i18n=\"help7\"><strong>Tryb Ucznia:<\/strong> Przycisk ukrywa licznik modu\u0142\u00f3w oraz funkcj\u0119 losowego wycinania. Przydatne, gdy dziecko ma samodzielnie policzy\u0107 klocki.<\/li>\n                <li data-i18n=\"help8\"><strong>Drukuj Projekt:<\/strong> Tworzy idealnie dopasowany do kartki, p\u0142aski zrzut ekranu, na kt\u00f3rym mo\u017cna wpisa\u0107 imi\u0119 ucznia.<\/li>\n            <\/ul>\n        <\/div>\n    <\/div>\n    <script>\n        const MIN_DISTANCE = 5; \n        const ZOOM_SPEED_FACTOR = 0.15; \n        const translations = {\n            pl: { languageText: \"J\u0119zyk\", appTitle: \"Percepcja Orbitalna\", appSubtitle: \"Zarz\u0105dzanie modu\u0142ami stacji\", sectorSize: \"Rozmiar Sektora\", moduleColor: \"Kolor Modu\u0142u\", gridColor: \"Kolor Siatki\", gridVisibility: \"Widoczno\u015b\u0107 Siatki\", printGrid: \"Drukuj Siatk\u0119\", randomRemove: \"Losowe wyci\u0119cie\", randomRemoveTooltip: \"Usuwa wybran\u0105 ilo\u015b\u0107 modu\u0142\u00f3w w jednym sp\u00f3jnym kawa\u0142ku\", randomRemoveCountTooltip: \"Ilo\u015b\u0107 do usuni\u0119cia\", btnRemove: \"Usu\u0144\", moduleStatus: \"Stan Modu\u0142\u00f3w\", studentModeText: \"\ud83c\udf93 Tryb Ucznia:\", studentOn: \"W\u0141\u0104CZONY\", studentOff: \"WY\u0141\u0104CZONY\", btnRotate: \"Obr\u00f3\u0107 (Domy\u015blne)\", btnAddMode: \"Dodaj Modu\u0142\", btnRemoveMode: \"Usu\u0144 Modu\u0142\", btnReset: \"Resetuj Model\", btnPrint: \"Drukuj Projekt\", btnHelp: \"\ud83d\udcd6 Jak korzysta\u0107?\", instRotate: \"Obracaj i przybli\u017caj struktur\u0119.\", instStatic: \"Tryb statyczny. Wybierz akcj\u0119.\", instRemove: \"Kliknij modu\u0142, aby go usun\u0105\u0107.\", instAdd: \"Wybierz pole, aby zamontowa\u0107 nowy modu\u0142.\", helpTitle: \"\ud83d\udcd6 Jak korzysta\u0107?\", help1: \"<strong>Rozmiar Sektora:<\/strong> Zmienia wielko\u015b\u0107 przestrzeni roboczej. <em>Uwaga: zmiana resetuje model!<\/em>\", help2: \"<strong>Obr\u00f3\u0107:<\/strong> Tryb nawigacji. Przeci\u0105gnij wska\u017anikiem po p\u0142\u00f3tnie, aby obr\u00f3ci\u0107 stacj\u0119, oraz u\u017cyj k\u00f3\u0142ka myszy do przybli\u017cania/oddalania.\", help3: \"<strong>Dodaj Modu\u0142:<\/strong> Kliknij na puste pole lub \u015bcian\u0119 istniej\u0105cego klocka, aby dobudowa\u0107 nowy modu\u0142 w wybranym kolorze.\", help4: \"<strong>Usu\u0144 Modu\u0142:<\/strong> Kliknij na dowolny klocek stacji, aby go zdemontowa\u0107.\", help5: \"<strong>Widoczno\u015b\u0107 Siatki:<\/strong> W\u0142\u0105cza lub wy\u0142\u0105cza linie pomocnicze (przydatne do podziwiania gotowego modelu).\", help6: \"<strong>Losowe Wyci\u0119cie:<\/strong> Wpisz ilo\u015b\u0107 klock\u00f3w i kliknij \\\"Usu\u0144\\\", by b\u0142yskawicznie usun\u0105\u0107 sp\u00f3jn\u0105 grup\u0119 klock\u00f3w (tworz\u0105c wyrw\u0119/brakuj\u0105cy kawa\u0142ek jak w klasycznych testach przestrzennych).\", help7: \"<strong>Tryb Ucznia:<\/strong> Przycisk ukrywa licznik modu\u0142\u00f3w oraz funkcj\u0119 losowego wycinania. Przydatne, gdy dziecko ma samodzielnie policzy\u0107 klocki.\", help8: \"<strong>Drukuj Projekt:<\/strong> Tworzy idealnie dopasowany do kartki, p\u0142aski zrzut ekranu, na kt\u00f3rym mo\u017cna wpisa\u0107 imi\u0119 ucznia.\", printSetupTitle: \"Konfiguracja Wydruku\", studentLabel: \"Ucze\u0144 / Imi\u0119:\", teacherLabel: \"Nauczyciel / Klasa:\", taskTitleLabel: \"Tytu\u0142 zadania:\", btnCancel: \"Anuluj\", btnConfirmPrint: \"Drukuj\", printDate: \"Data:\", printNotes: \"Miejsce na obliczenia / notatki:\", printManualInfo: \"Karta pracy zostanie wygenerowana z wykropkowanym miejscem do r\u0119cznego wpisania imienia ucznia, klasy oraz daty.\", designer: \"Projektant Aplikacji: <strong>Miros\u0142aw J\u00f3zef Miras<\/strong>\" },\n            en: { languageText: \"Language\", appTitle: \"Orbital Perception\", appSubtitle: \"Station Module Management\", sectorSize: \"Sector Size\", moduleColor: \"Module Color\", gridColor: \"Grid Color\", gridVisibility: \"Grid Visibility\", printGrid: \"Print Grid\", randomRemove: \"Random Cutout\", randomRemoveTooltip: \"Removes selected amount of modules in one connected piece\", randomRemoveCountTooltip: \"Amount to remove\", btnRemove: \"Remove\", moduleStatus: \"Module Status\", studentModeText: \"\ud83c\udf93 Student Mode:\", studentOn: \"ON\", studentOff: \"OFF\", btnRotate: \"Rotate (Default)\", btnAddMode: \"Add Module\", btnRemoveMode: \"Remove Module\", btnReset: \"Reset Model\", btnPrint: \"Print Project\", btnHelp: \"\ud83d\udcd6 How to use?\", instRotate: \"Rotate and zoom the structure.\", instStatic: \"Static mode. Select an action.\", instRemove: \"Click a module to remove it.\", instAdd: \"Select a spot to mount a new module.\", helpTitle: \"\ud83d\udcd6 How to use?\", help1: \"<strong>Sector Size:<\/strong> Changes the workspace size. <em>Note: changing this resets the model!<\/em>\", help2: \"<strong>Rotate:<\/strong> Navigation mode. Drag pointer over canvas to rotate the station, use mouse wheel to zoom in/out.\", help3: \"<strong>Add Module:<\/strong> Click an empty spot or an existing block's wall to build a new module in the selected color.\", help4: \"<strong>Remove Module:<\/strong> Click any station block to dismantle it.\", help5: \"<strong>Grid Visibility:<\/strong> Toggles helper lines on or off (useful for admiring the finished model).\", help6: \"<strong>Random Cutout:<\/strong> Enter the amount of blocks and click Remove to quickly delete a cohesive group of blocks (creating a gap like in classic spatial tests).\", help7: \"<strong>Student Mode:<\/strong> Hides the module counter and random remove function. Useful when a child needs to count the blocks independently.\", help8: \"<strong>Print Project:<\/strong> Creates a perfectly fitted screenshot layout with fields for student and teacher names.\", printSetupTitle: \"Print Setup\", studentLabel: \"Student Name:\", teacherLabel: \"Teacher / Class:\", taskTitleLabel: \"Task Title:\", btnCancel: \"Cancel\", btnConfirmPrint: \"Print\", printDate: \"Date:\", printNotes: \"Space for calculations / notes:\", printManualInfo: \"The worksheet will be generated with dotted lines for manually writing the student's name, class, and date.\", designer: \"App Designer: <strong>Miros\u0142aw J\u00f3zef Miras<\/strong>\" },\n            is: { languageText: \"Tungum\u00e1l\", appTitle: \"Sporbrautarskynjun\", appSubtitle: \"Stj\u00f3rnun st\u00f6\u00f0vareininga\", sectorSize: \"St\u00e6r\u00f0 sv\u00e6\u00f0is\", moduleColor: \"Litur einingar\", gridColor: \"Litur ramma\", gridVisibility: \"S\u00fdnileiki ramma\", printGrid: \"Prenta ramma\", randomRemove: \"Klippa af handah\u00f3fi\", randomRemoveTooltip: \"Fjarl\u00e6gir valinn fj\u00f6lda eininga \u00ed einu samhangandi stykki\", randomRemoveCountTooltip: \"Fj\u00f6ldi til a\u00f0 fjarl\u00e6gja\", btnRemove: \"Ey\u00f0a\", moduleStatus: \"Sta\u00f0a eininga\", studentModeText: \"\ud83c\udf93 Nemendastilling:\", studentOn: \"KVEIKT\", studentOff: \"SL\u00d6KKT\", btnRotate: \"Sn\u00faa (Sj\u00e1lfgefi\u00f0)\", btnAddMode: \"B\u00e6ta vi\u00f0 einingu\", btnRemoveMode: \"Fjarl\u00e6gja einingu\", btnReset: \"Endurstilla l\u00edkan\", btnPrint: \"Prenta verkefni\", btnHelp: \"\ud83d\udcd6 Hvernig \u00e1 a\u00f0 nota?\", instRotate: \"Sn\u00fa\u00f0u og \u00feysja\u00f0u bygginguna.\", instStatic: \"Kyrrst\u00f6\u00f0uhamur. Veldu a\u00f0ger\u00f0.\", instRemove: \"Smelltu \u00e1 einingu til a\u00f0 fjarl\u00e6gja hana.\", instAdd: \"Veldu sta\u00f0 til a\u00f0 festa n\u00fdja einingu.\", helpTitle: \"\ud83d\udcd6 Hvernig \u00e1 a\u00f0 nota?\", help1: \"<strong>St\u00e6r\u00f0 sv\u00e6\u00f0is:<\/strong> Breytir st\u00e6r\u00f0 vinnusv\u00e6\u00f0is. <em>Ath: ef \u00feessu er breytt n\u00fallstillist l\u00edkani\u00f0!<\/em>\", help2: \"<strong>Sn\u00faa:<\/strong> Lei\u00f0sagnarstilling. Drag\u00f0u bendilinn yfir skj\u00e1inn til a\u00f0 sn\u00faa st\u00f6\u00f0inni, nota\u00f0u skrunhj\u00f3l til a\u00f0 \u00feysja inn/\u00fat.\", help3: \"<strong>B\u00e6ta vi\u00f0 einingu:<\/strong> Smelltu \u00e1 t\u00f3mt sv\u00e6\u00f0i e\u00f0a vegg \u00e1 n\u00faverandi kubb til a\u00f0 byggja n\u00fdja einingu \u00ed v\u00f6ldum lit.\", help4: \"<strong>Fjarl\u00e6gja einingu:<\/strong> Smelltu \u00e1 hva\u00f0a st\u00f6\u00f0varkubb sem er til a\u00f0 taka hann \u00ed sundur.\", help5: \"<strong>S\u00fdnileiki ramma:<\/strong> Kveikir e\u00f0a slekkur \u00e1 hj\u00e1lparl\u00ednum (gott til a\u00f0 d\u00e1st a\u00f0 tilb\u00fanu l\u00edkani).\", help6: \"<strong>Klippa af handah\u00f3fi:<\/strong> Sl\u00e1\u00f0u inn fj\u00f6lda kubba og smelltu \u00e1 Ey\u00f0a til a\u00f0 fjarl\u00e6gja flj\u00f3tt samhangandi h\u00f3p af kubbum (b\u00fdr til gat eins og \u00ed klass\u00edskum r\u00fdmispr\u00f3fum).\", help7: \"<strong>Nemendastilling:<\/strong> Felur einingateljara og slembiey\u00f0ingu. Gagnlegt \u00feegar barn \u00e1 a\u00f0 telja kubbana upp \u00e1 eigin sp\u00fdtur.\", help8: \"<strong>Prenta verkefni:<\/strong> B\u00fdr til prentv\u00e6na s\u00ed\u00f0u \u00fear sem h\u00e6gt er a\u00f0 skrifa nafn nemanda og kennara.\", printSetupTitle: \"Uppsetning prentunar\", studentLabel: \"Nafn nemanda:\", teacherLabel: \"Kennari / Bekkur:\", taskTitleLabel: \"Heiti verkefnis:\", btnCancel: \"H\u00e6tta vi\u00f0\", btnConfirmPrint: \"Prenta\", printDate: \"Dagsetning:\", printNotes: \"Pl\u00e1ss fyrir \u00fatreikninga / gl\u00f3sur:\", printManualInfo: \"Vinnubla\u00f0i\u00f0 ver\u00f0ur b\u00fai\u00f0 til me\u00f0 punktal\u00ednum til a\u00f0 skrifa nafn nemanda, bekk og dagsetningu handvirkt.\", designer: \"H\u00f6nnu\u00f0ur forrits: <strong>Miros\u0142aw J\u00f3zef Miras<\/strong>\" }\n        };\n        let appLanguage = localStorage.getItem('global_lang') || 'pl';\n        let isStudentMode = false;\n        let scene, camera, renderer, cubeGroup;\n        let isDragging = false;\n        let isRotationEnabled = true; \n        let currentMode = 'rotate'; \n        let raycaster, mouse = new THREE.Vector2();\n        let gridHelper3D, volumeMesh;\n        let previewMesh; \n        let highlightMesh; \n        let dragStartMousePosition = { x: 0, y: 0 }; \n        let previousMousePosition = { x: 0, y: 0 }; \n        const rotationSpeed = 0.006; \n        const CLICK_THRESHOLD = 10; \n        const CUBE_SIZE = 1; \n        const SPACING = 0.05; \n        const TOTAL_BLOCK_SIZE = CUBE_SIZE + SPACING;\n        let GRID_SIZE = 4; \n        let MAX_BLOCKS;\n        let START_POS;\n        let activeCraterFrontier = [];\n        let currentGridColor = localStorage.getItem('spatialTestGridColor') || '#00ffff';\n        let currentBlockColor = localStorage.getItem('spatialTestBlockColor') || '#1e2235';\n        const allBlocks = []; \n        const blockMap = new Map();\n        function initStarfield() {\n            const canvas = document.getElementById('spaceBackground');\n            const ctx = canvas.getContext('2d');\n            let width, height;\n            const stars = [];\n            const numStars = 800;\n            const speed = 3;\n            function resizeCanvas() {\n                width = window.innerWidth;\n                height = window.innerHeight;\n                canvas.width = width;\n                canvas.height = height;\n            }\n            window.addEventListener('resize', resizeCanvas);\n            resizeCanvas();\n            for (let i = 0; i < numStars; i++) {\n                stars.push({\n                    x: (Math.random() - 0.5) * 2000,\n                    y: (Math.random() - 0.5) * 2000,\n                    z: Math.random() * 2000\n                });\n            }\n            function drawStars() {\n                let gradient = ctx.createRadialGradient(width/2, height/2, 0, width/2, height/2, Math.max(width, height));\n                gradient.addColorStop(0, '#1e1f38');\n                gradient.addColorStop(1, '#0d0e1b');\n                ctx.fillStyle = gradient;\n                ctx.fillRect(0, 0, width, height);\n                const cx = width / 2;\n                const cy = height / 2;\n                for (let i = 0; i < numStars; i++) {\n                    let star = stars[i];\n                    star.z -= speed;\n                    if (star.z <= 0) {\n                        star.x = (Math.random() - 0.5) * 2000;\n                        star.y = (Math.random() - 0.5) * 2000;\n                        star.z = 2000;\n                    }\n                    const px = cx + (star.x / star.z) * 800;\n                    const py = cy + (star.y / star.z) * 800;\n                    const pxPrev = cx + (star.x / (star.z + speed)) * 800;\n                    const pyPrev = cy + (star.y / (star.z + speed)) * 800;\n                    const zRatio = 1 - (star.z / 2000);\n                    if (px >= 0 && px <= width && py >= 0 && py <= height) {\n                        ctx.beginPath();\n                        ctx.strokeStyle = `rgba(255, 255, 255, ${zRatio})`;\n                        ctx.lineWidth = zRatio * 2;\n                        ctx.moveTo(pxPrev, pyPrev);\n                        ctx.lineTo(px, py);\n                        ctx.stroke();\n                    }\n                }\n                requestAnimationFrame(drawStars);\n            }\n            drawStars();\n        }\n        function init() {\n            initStarfield();\n            const container = document.getElementById('container');\n            scene = new THREE.Scene();\n            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);\n            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });\n            renderer.setPixelRatio(window.devicePixelRatio); \n            renderer.setSize(container.clientWidth, container.clientHeight);\n            container.appendChild(renderer.domElement);\n            raycaster = new THREE.Raycaster();\n            cubeGroup = new THREE.Group();\n            scene.add(cubeGroup);\n            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6); \n            scene.add(ambientLight);\n            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8); \n            directionalLight.position.set(10, 10, 10);\n            scene.add(directionalLight);\n            document.getElementById('gridColorPicker').value = currentGridColor;\n            document.getElementById('blockColorPicker').value = currentBlockColor;\n            calculateDimensions();\n            createVolumeMesh();\n            create3DGridHelper();\n            createPreviewMesh();\n            createHighlightMesh();\n            createInitialBlocks();\n            setupControls(container);\n            setupModeButtons();\n            setupSizeSelector(); \n            setupGridColorPicker();\n            setupBlockColorPicker();\n            setupModals();\n            setupRandomRemove();\n            setupStudentMode();\n            updateLanguage();\n            const showGridCheckbox = document.getElementById('showGridCheckbox');\n            showGridCheckbox.addEventListener('change', (e) => {\n                if (gridHelper3D) { gridHelper3D.visible = e.target.checked; }\n            });\n            animate();\n            window.addEventListener('resize', onWindowResize, false);\n        }\n        function calculateDimensions() {\n            MAX_BLOCKS = GRID_SIZE * GRID_SIZE * GRID_SIZE;\n            START_POS = - (GRID_SIZE - 1) * TOTAL_BLOCK_SIZE / 2;\n            const cameraDistance = GRID_SIZE * 2.2; \n            camera.position.set(cameraDistance, cameraDistance * 0.8, cameraDistance * 1.5); \n            camera.lookAt(0, 0, 0); \n            camera.updateProjectionMatrix();\n        }\n        function updateBlockCountDisplay() {\n            const countText = document.getElementById('countText');\n            if (countText) countText.textContent = `${allBlocks.length} / ${MAX_BLOCKS}`;\n        }\n        function createVolumeMesh() {\n            if (volumeMesh) { cubeGroup.remove(volumeMesh); volumeMesh.geometry.dispose(); volumeMesh.material.dispose(); }\n            const volumeSideLength = GRID_SIZE * TOTAL_BLOCK_SIZE;\n            const geometry = new THREE.BoxGeometry(volumeSideLength, volumeSideLength, volumeSideLength);\n            const material = new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide });\n            volumeMesh = new THREE.Mesh(geometry, material);\n            volumeMesh.userData.isVolume = true;\n            cubeGroup.add(volumeMesh);\n        }\n        function create3DGridHelper() {\n            if (gridHelper3D) { cubeGroup.remove(gridHelper3D); gridHelper3D.geometry.dispose(); gridHelper3D.material.dispose(); }\n            const points = [];\n            const material = new THREE.LineBasicMaterial({ color: currentGridColor, transparent: true, opacity: 0.6 });\n            const startCoord = START_POS - TOTAL_BLOCK_SIZE / 2;\n            const endCoord = START_POS + GRID_SIZE * TOTAL_BLOCK_SIZE - TOTAL_BLOCK_SIZE / 2;\n            for (let i = 0; i <= GRID_SIZE; i++) {\n                const p = START_POS + i * TOTAL_BLOCK_SIZE - TOTAL_BLOCK_SIZE / 2; \n                for (let j = 0; j <= GRID_SIZE; j++) {\n                    const q = START_POS + j * TOTAL_BLOCK_SIZE - TOTAL_BLOCK_SIZE / 2; \n                    points.push(new THREE.Vector3(startCoord, p, q), new THREE.Vector3(endCoord, p, q));\n                    points.push(new THREE.Vector3(p, startCoord, q), new THREE.Vector3(p, endCoord, q));\n                    points.push(new THREE.Vector3(q, p, startCoord), new THREE.Vector3(q, p, endCoord));\n                }\n            }\n            gridHelper3D = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points), material);\n            gridHelper3D.visible = document.getElementById('showGridCheckbox').checked;\n            cubeGroup.add(gridHelper3D);\n        }\n        function createPreviewMesh() {\n            const geo = new THREE.BoxGeometry(CUBE_SIZE, CUBE_SIZE, CUBE_SIZE);\n            const mat = new THREE.MeshBasicMaterial({ color: currentBlockColor, transparent: true, opacity: 0.4, wireframe: false });\n            previewMesh = new THREE.Mesh(geo, mat);\n            previewMesh.visible = false;\n            const edges = new THREE.EdgesGeometry(geo);\n            const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0xffffff, linewidth: 2 }));\n            previewMesh.add(line);\n            cubeGroup.add(previewMesh);\n        }\n        function createHighlightMesh() {\n            const geo = new THREE.BoxGeometry(CUBE_SIZE + 0.05, CUBE_SIZE + 0.05, CUBE_SIZE + 0.05); \n            const mat = new THREE.MeshBasicMaterial({ color: 0xff4d4d, transparent: true, opacity: 0.5, wireframe: false });\n            highlightMesh = new THREE.Mesh(geo, mat);\n            highlightMesh.visible = false;\n            cubeGroup.add(highlightMesh);\n        }\n        function updateLanguage() {\n            const t = translations[appLanguage];\n            document.querySelectorAll('[data-i18n]').forEach(el => {\n                const key = el.getAttribute('data-i18n');\n                if (t[key]) { el.innerHTML = t[key]; }\n            });\n            document.getElementById('randomRemoveLabel').title = t.randomRemoveTooltip;\n            document.getElementById('randomRemoveCount').title = t.randomRemoveCountTooltip;\n            updateInstructionText();\n            updateStudentModeUI();\n        }\n        function updateInstructionText() {\n            const instructions = document.getElementById('instructions');\n            const t = translations[appLanguage];\n            if (currentMode === 'rotate') {\n                instructions.textContent = isRotationEnabled ? t.instRotate : t.instStatic;\n            } else if (currentMode === 'remove') {\n                instructions.textContent = t.instRemove;\n            } else if (currentMode === 'add') {\n                instructions.textContent = t.instAdd;\n            }\n        }\n        function updateStudentModeUI() {\n            const statusEl = document.getElementById('studentModeStatus');\n            const studentModeBtn = document.getElementById('studentModeBtn');\n            const randomRemovePanel = document.getElementById('randomRemovePanel');\n            const blockCountPanel = document.getElementById('blockCountPanel');\n            const separatorRandom = document.getElementById('separator-random');\n            const separatorCount = document.getElementById('separator-count');\n            if (isStudentMode) {\n                statusEl.textContent = translations[appLanguage].studentOn;\n                studentModeBtn.classList.add('active-mode');\n                randomRemovePanel.style.display = 'none';\n                blockCountPanel.style.display = 'none';\n                separatorRandom.style.display = 'none';\n                separatorCount.style.display = 'none';\n            } else {\n                statusEl.textContent = translations[appLanguage].studentOff;\n                studentModeBtn.classList.remove('active-mode');\n                randomRemovePanel.style.display = 'flex';\n                blockCountPanel.style.display = 'flex';\n                separatorRandom.style.display = 'block';\n                separatorCount.style.display = 'block';\n            }\n        }\n        function setupModals() {\n            const helpModal = document.getElementById('helpModal');\n            const helpBtn = document.getElementById('helpBtn');\n            const closeHelpX = document.getElementById('closeHelpX');\n            helpBtn.addEventListener('click', () => helpModal.style.display = 'flex');\n            closeHelpX.addEventListener('click', () => helpModal.style.display = 'none');\n            const printSetupModal = document.getElementById('printSetupModal');\n            const printBtn = document.getElementById('printBtn');\n            const closePrintX = document.getElementById('closePrintX');\n            const cancelPrintBtn = document.getElementById('cancelPrintBtn');\n            const confirmPrintBtn = document.getElementById('confirmPrintBtn');\n            printBtn.addEventListener('click', () => { printSetupModal.style.display = 'flex'; });\n            const closePrint = () => printSetupModal.style.display = 'none';\n            closePrintX.addEventListener('click', closePrint);\n            cancelPrintBtn.addEventListener('click', closePrint);\n            confirmPrintBtn.addEventListener('click', () => {\n                printSetupModal.style.display = 'none';\n                const currentPos = camera.position.clone();\n                const currentQuat = camera.quaternion.clone();\n                const shouldPrintGrid = document.getElementById('printGridCheckbox').checked;\n                const maxDimension = GRID_SIZE * TOTAL_BLOCK_SIZE;\n                const boundingRadius = (maxDimension * Math.sqrt(3)) / 2;\n                const vFov = camera.fov * Math.PI / 180;\n                const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);\n                const minFov = Math.min(vFov, hFov);\n                const requiredDistance = (boundingRadius / Math.sin(minFov / 2)) * 1.3; \n                const direction = camera.position.clone().normalize();\n                if (direction.lengthSq() === 0) direction.set(1, 1, 1).normalize(); \n                camera.position.copy(direction).multiplyScalar(requiredDistance);\n                camera.lookAt(0, 0, 0);\n                camera.updateProjectionMatrix();\n                if (gridHelper3D) gridHelper3D.visible = shouldPrintGrid;\n                if (previewMesh) previewMesh.visible = false;\n                if (highlightMesh) highlightMesh.visible = false;\n                renderer.render(scene, camera);\n                const dataURL = renderer.domElement.toDataURL('image/png');\n                camera.position.copy(currentPos);\n                camera.quaternion.copy(currentQuat);\n                camera.updateProjectionMatrix();\n                const shouldShowGrid = document.getElementById('showGridCheckbox').checked;\n                if (gridHelper3D) gridHelper3D.visible = shouldShowGrid; \n                updatePreview();\n                const printImg = document.getElementById('printImage');\n                printImg.onload = () => { window.print(); };\n                printImg.src = dataURL;\n            });\n            window.addEventListener('click', (e) => {\n                if(e.target === helpModal) helpModal.style.display = 'none';\n                if(e.target === printSetupModal) printSetupModal.style.display = 'none';\n            });\n        }\n        function setupStudentMode() {\n            const studentModeBtn = document.getElementById('studentModeBtn');\n            studentModeBtn.addEventListener('click', () => {\n                isStudentMode = !isStudentMode;\n                updateStudentModeUI();\n            });\n        }\n        function setupRandomRemove() {\n            const randomRemoveBtn = document.getElementById('randomRemoveBtn');\n            const randomRemoveCount = document.getElementById('randomRemoveCount');\n            randomRemoveBtn.addEventListener('click', () => {\n                let count = parseInt(randomRemoveCount.value, 10);\n                if (isNaN(count) || count <= 0 || allBlocks.length === 0) return;\n                count = Math.min(count, allBlocks.length);\n                let removedCount = 0;\n                const removedSet = new Set();\n                let safetyNet = 0;\n                const neighborsOffset = [\n                    {x: 1, y: 0, z: 0}, {x: -1, y: 0, z: 0},\n                    {x: 0, y: 1, z: 0}, {x: 0, y: -1, z: 0},\n                    {x: 0, y: 0, z: 1}, {x: 0, y: 0, z: -1}\n                ];\n                while (removedCount < count && safetyNet < 100) {\n                    safetyNet++;\n                    let startPos = null;\n                    activeCraterFrontier = activeCraterFrontier.filter(pos => blockMap.has(`${pos.x},${pos.y},${pos.z}`));\n                    if (activeCraterFrontier.length > 0) {\n                        const randIdx = Math.floor(Math.random() * activeCraterFrontier.length);\n                        startPos = activeCraterFrontier[randIdx];\n                    } else {\n                        const visibleBlocks = allBlocks.filter(block => {\n                            const pos = block.userData.gridPos;\n                            if (pos.x === 0 || pos.x === GRID_SIZE - 1 || pos.y === 0 || pos.y === GRID_SIZE - 1 || pos.z === 0 || pos.z === GRID_SIZE - 1) return true;\n                            for (let offset of neighborsOffset) {\n                                const nKey = `${pos.x + offset.x},${pos.y + offset.y},${pos.z + offset.z}`;\n                                if (!blockMap.has(nKey)) return true;\n                            }\n                            return false;\n                        });\n                        if (visibleBlocks.length === 0) break; \n                        const startIndex = Math.floor(Math.random() * visibleBlocks.length);\n                        startPos = visibleBlocks[startIndex].userData.gridPos;\n                    }\n                    let frontier = [startPos];\n                    while (removedCount < count && frontier.length > 0) {\n                        let minSolidNeighbors = 7;\n                        let bestCandidates = [];\n                        for (let i = 0; i < frontier.length; i++) {\n                            const fPos = frontier[i];\n                            let solidCount = 0;\n                            for (let offset of neighborsOffset) {\n                                const nKey = `${fPos.x + offset.x},${fPos.y + offset.y},${fPos.z + offset.z}`;\n                                if (blockMap.has(nKey) && !removedSet.has(nKey)) { solidCount++; }\n                            }\n                            if (solidCount < minSolidNeighbors) {\n                                minSolidNeighbors = solidCount;\n                                bestCandidates = [i];\n                            } else if (solidCount === minSolidNeighbors) {\n                                bestCandidates.push(i);\n                            }\n                        }\n                        const randCandidateIdx = Math.floor(Math.random() * bestCandidates.length);\n                        const chosenFrontierIdx = bestCandidates[randCandidateIdx];\n                        const pos = frontier.splice(chosenFrontierIdx, 1)[0]; \n                        const key = `${pos.x},${pos.y},${pos.z}`;\n                        if (!removedSet.has(key) && blockMap.has(key)) {\n                            removeBlock(pos.x, pos.y, pos.z);\n                            removedSet.add(key);\n                            removedCount++;\n                            for (let offset of neighborsOffset) {\n                                const nx = pos.x + offset.x; const ny = pos.y + offset.y; const nz = pos.z + offset.z;\n                                const nKey = `${nx},${ny},${nz}`;\n                                if (blockMap.has(nKey) && !removedSet.has(nKey)) {\n                                    if (!frontier.some(f => f.x === nx && f.y === ny && f.z === nz)) {\n                                        frontier.push({x: nx, y: ny, z: nz});\n                                    }\n                                }\n                            }\n                        }\n                    }\n                    activeCraterFrontier = [...frontier];\n                }\n            });\n        }\n        function setupSizeSelector() {\n            const selector = document.getElementById('gridSizeSelect');\n            selector.addEventListener('change', (event) => {\n                GRID_SIZE = parseInt(event.target.value, 10);\n                resetModel(); \n            });\n            selector.value = GRID_SIZE.toString(); \n        }\n        function setupGridColorPicker() {\n            const gridColorPicker = document.getElementById('gridColorPicker');\n            gridColorPicker.addEventListener('input', (event) => {\n                currentGridColor = event.target.value;\n                localStorage.setItem('spatialTestGridColor', currentGridColor); \n                if (gridHelper3D) { gridHelper3D.material.color.set(currentGridColor); }\n            });\n        }\n        function setupBlockColorPicker() {\n            const blockColorPicker = document.getElementById('blockColorPicker');\n            blockColorPicker.addEventListener('input', (event) => {\n                currentBlockColor = event.target.value;\n                localStorage.setItem('spatialTestBlockColor', currentBlockColor); \n                if (previewMesh) { previewMesh.material.color.set(currentBlockColor); }\n                allBlocks.forEach(block => { block.material.color.set(currentBlockColor); });\n            });\n        }\n        function createBlock(x, y, z) {\n            const geometry = new THREE.BoxGeometry(CUBE_SIZE, CUBE_SIZE, CUBE_SIZE);\n            const material = new THREE.MeshStandardMaterial({ color: currentBlockColor, metalness: 0.3, roughness: 0.4 });\n            const mesh = new THREE.Mesh(geometry, material);\n            const edges = new THREE.EdgesGeometry(geometry);\n            const edgeMaterial = new THREE.LineBasicMaterial({ color: 0x4d5dff, transparent: true, opacity: 0.6 });\n            const line = new THREE.LineSegments(edges, edgeMaterial);\n            const posX = START_POS + x * TOTAL_BLOCK_SIZE;\n            const posY = START_POS + y * TOTAL_BLOCK_SIZE;\n            const posZ = START_POS + z * TOTAL_BLOCK_SIZE;\n            mesh.position.set(posX, posY, posZ);\n            line.position.set(posX, posY, posZ);\n            mesh.userData = { isBlock: true, gridPos: { x, y, z } };\n            const blockContainer = new THREE.Group();\n            blockContainer.add(mesh);\n            blockContainer.add(line);\n            blockContainer.scale.set(0.01, 0.01, 0.01);\n            let scale = 0;\n            const grow = () => {\n                scale += 0.1;\n                if(scale <= 1) {\n                    blockContainer.scale.set(scale, scale, scale);\n                    requestAnimationFrame(grow);\n                } else {\n                    blockContainer.scale.set(1, 1, 1);\n                }\n            };\n            grow();\n            allBlocks.push(mesh);\n            blockMap.set(`${x},${y},${z}`, blockContainer);\n            return blockContainer;\n        }\n        function addFullCube() {\n            for (let x = 0; x < GRID_SIZE; x++) {\n                for (let y = 0; y < GRID_SIZE; y++) {\n                    for (let z = 0; z < GRID_SIZE; z++) {\n                        addBlock(x, y, z); \n                    }\n                }\n            }\n        }\n        function createInitialBlocks() {\n            addFullCube(); \n            updateBlockCountDisplay(); \n        }\n        function removeBlock(x, y, z) {\n            const key = `${x},${y},${z}`;\n            const blockContainer = blockMap.get(key);\n            if (blockContainer) {\n                const meshToRemove = blockContainer.children.find(child => child.isMesh);\n                if (meshToRemove) {\n                    const index = allBlocks.indexOf(meshToRemove);\n                    if (index > -1) allBlocks.splice(index, 1);\n                }\n                cubeGroup.remove(blockContainer);\n                blockContainer.traverse(obj => {\n                    if (obj.geometry) obj.geometry.dispose();\n                    if (obj.material) Array.isArray(obj.material) ? obj.material.forEach(m=>m.dispose()) : obj.material.dispose();\n                });\n                blockMap.delete(key);\n                updateBlockCountDisplay(); \n                updatePreview(); \n            }\n        }\n        function addBlock(x, y, z) {\n            const key = `${x},${y},${z}`;\n            if (x >= 0 && x < GRID_SIZE && y >= 0 && y < GRID_SIZE && z >= 0 && z < GRID_SIZE && !blockMap.has(key)) {\n                const block = createBlock(x, y, z);\n                cubeGroup.add(block);\n                updateBlockCountDisplay(); \n                updatePreview(); \n            }\n        }\n        function resetModel() {\n            if (previewMesh) previewMesh.material.color.set(currentBlockColor);\n            cubeGroup.rotation.set(0, 0, 0);\n            calculateDimensions(); \n            createVolumeMesh();\n            create3DGridHelper();\n            allBlocks.length = 0;\n            blockMap.clear();\n            activeCraterFrontier = []; \n            cubeGroup.children.slice().forEach(child => {\n                if (child !== gridHelper3D && child !== volumeMesh && child !== previewMesh && child !== highlightMesh) {\n                    cubeGroup.remove(child);\n                    child.traverse(obj => {\n                        if (obj.geometry) obj.geometry.dispose();\n                        if (obj.material) Array.isArray(obj.material) ? obj.material.forEach(m=>m.dispose()) : obj.material.dispose();\n                    });\n                }\n            });\n            addFullCube();\n            updateMode('rotate');\n            isRotationEnabled = true;\n            document.getElementById('rotateModeBtn').classList.add('active-mode');\n        }\n        function onMouseWheel(event) {\n            event.preventDefault(); \n            const baseDistance = GRID_SIZE * 2.5; \n            const MAX_DISTANCE = baseDistance * 2.0; \n            const zoomDirection = event.deltaY > 0 ? 1 : -1; \n            const zoomAmount = zoomDirection * ZOOM_SPEED_FACTOR * camera.position.length() * 0.1;\n            let currentDistance = camera.position.length();\n            let newDistance = currentDistance + zoomAmount;\n            if (newDistance < MIN_DISTANCE) newDistance = MIN_DISTANCE;\n            else if (newDistance > MAX_DISTANCE) newDistance = MAX_DISTANCE;\n            if (newDistance !== currentDistance) {\n                const direction = camera.position.clone().normalize();\n                camera.position.copy(direction).multiplyScalar(newDistance);\n                camera.lookAt(0, 0, 0); \n                camera.updateProjectionMatrix();\n            }\n        }\n        function setupControls(element) {\n            element.addEventListener('pointerdown', onPointerStart, false);\n            element.addEventListener('pointerup', onPointerEnd, false);\n            element.addEventListener('pointermove', onPointerMove, false);\n            element.addEventListener('wheel', onMouseWheel, {passive: false}); \n            element.addEventListener('mouseleave', () => { \n                isDragging = false; \n                previewMesh.visible = false; \n                highlightMesh.visible = false; \n            });\n        }\n        function setupModeButtons() {\n            const rotateBtn = document.getElementById('rotateModeBtn');\n            const removeBtn = document.getElementById('removeModeBtn');\n            const addBtn = document.getElementById('addModeBtn');\n            const resetBtn = document.getElementById('resetModelBtn'); \n            const container = document.getElementById('container');\n            window.updateMode = function(mode) {\n                removeBtn.classList.remove('active-mode');\n                addBtn.classList.remove('active-mode');\n                currentMode = mode;\n                previewMesh.visible = false;\n                highlightMesh.visible = false;\n                switch (mode) {\n                    case 'rotate':\n                        if (isRotationEnabled) rotateBtn.classList.add('active-mode');\n                        container.style.cursor = isRotationEnabled ? 'grab' : 'default';\n                        break;\n                    case 'remove':\n                        removeBtn.classList.add('active-mode');\n                        rotateBtn.classList.remove('active-mode'); \n                        container.style.cursor = 'crosshair'; \n                        break;\n                    case 'add':\n                        addBtn.classList.add('active-mode');\n                        rotateBtn.classList.remove('active-mode'); \n                        container.style.cursor = 'crosshair'; \n                        break;\n                }\n                updateInstructionText();\n                updatePreview(); \n            }\n            rotateBtn.addEventListener('click', () => {\n                if (currentMode === 'rotate' && isRotationEnabled) {\n                    isRotationEnabled = false;\n                    rotateBtn.classList.remove('active-mode');\n                    updateMode('rotate'); \n                } else if (currentMode === 'rotate' && !isRotationEnabled) {\n                    isRotationEnabled = true;\n                    rotateBtn.classList.add('active-mode');\n                    updateMode('rotate'); \n                } else {\n                    isRotationEnabled = true;\n                    updateMode('rotate'); \n                }\n            });\n            removeBtn.addEventListener('click', () => updateMode('remove'));\n            addBtn.addEventListener('click', () => updateMode('add'));\n            resetBtn.addEventListener('click', resetModel); \n        }\n        function getPointerCoordinates(event) {\n            const rect = renderer.domElement.getBoundingClientRect();\n            let clientX = event.clientX;\n            let clientY = event.clientY;\n            if (event.touches && event.touches.length > 0) {\n                clientX = event.touches[0].clientX;\n                clientY = event.touches[0].clientY;\n            }\n            return { x: clientX - rect.left, y: clientY - rect.top };\n        }\n        function setNormalizedMouse(x, y) {\n            const rect = renderer.domElement.getBoundingClientRect();\n            mouse.x = (x / rect.width) * 2 - 1;\n            mouse.y = -(y / rect.height) * 2 + 1;\n        }\n        function onPointerStart(event) {\n            isDragging = true;\n            const coords = getPointerCoordinates(event);\n            dragStartMousePosition.x = coords.x;\n            dragStartMousePosition.y = coords.y;\n            previousMousePosition.x = coords.x;\n            previousMousePosition.y = coords.y;\n            if(document.getElementById('container').style.cursor === 'grab') {\n                document.getElementById('container').style.cursor = 'grabbing';\n            }\n        }\n        function onPointerEnd(event) {\n            const coords = getPointerCoordinates(event);\n            const deltaX = Math.abs(coords.x - dragStartMousePosition.x);\n            const deltaY = Math.abs(coords.y - dragStartMousePosition.y);\n            const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);\n            if (distance < CLICK_THRESHOLD && (currentMode === 'remove' || currentMode === 'add')) {\n                setNormalizedMouse(coords.x, coords.y);\n                handleEditClick();\n            }\n            isDragging = false;\n            if(isRotationEnabled && currentMode === 'rotate') {\n                document.getElementById('container').style.cursor = 'grab';\n            }\n        }\n        function onPointerMove(event) {\n            const coords = getPointerCoordinates(event);\n            setNormalizedMouse(coords.x, coords.y);\n            if (isDragging && isRotationEnabled) {\n                const deltaX = coords.x - previousMousePosition.x;\n                const deltaY = coords.y - previousMousePosition.y;\n                cubeGroup.rotation.y += deltaX * rotationSpeed;\n                cubeGroup.rotation.x += deltaY * rotationSpeed;\n                previousMousePosition.x = coords.x;\n                previousMousePosition.y = coords.y;\n                previewMesh.visible = false;\n                highlightMesh.visible = false;\n                return; \n            }\n            if (!isDragging) {\n                updatePreview();\n            }\n        }\n        function updatePreview() {\n            previewMesh.visible = false;\n            highlightMesh.visible = false;\n            if (currentMode !== 'add' && currentMode !== 'remove') return;\n            raycaster.setFromCamera(mouse, camera);\n            if (currentMode === 'remove' && allBlocks.length > 0) {\n                const intersects = raycaster.intersectObjects(allBlocks, true);\n                if (intersects.length > 0) {\n                    const intersectedMesh = intersects[0].object;\n                    highlightMesh.position.copy(intersectedMesh.position);\n                    highlightMesh.visible = true;\n                }\n            } \n            else if (currentMode === 'add') {\n                if (allBlocks.length > 0) {\n                    const intersects = raycaster.intersectObjects(allBlocks, true);\n                    if (intersects.length > 0) {\n                        const intersection = intersects[0];\n                        const intersectedObject = intersection.object;\n                        const gridPos = intersectedObject.userData.gridPos;\n                        const normal = intersection.face.normal.clone();\n                        const newX = gridPos.x + Math.round(normal.x);\n                        const newY = gridPos.y + Math.round(normal.y);\n                        const newZ = gridPos.z + Math.round(normal.z);\n                        if (newX >= 0 && newX < GRID_SIZE && newY >= 0 && newY < GRID_SIZE && newZ >= 0 && newZ < GRID_SIZE && !blockMap.has(`${newX},${newY},${newZ}`)) {\n                            const posX = START_POS + newX * TOTAL_BLOCK_SIZE;\n                            const posY = START_POS + newY * TOTAL_BLOCK_SIZE;\n                            const posZ = START_POS + newZ * TOTAL_BLOCK_SIZE;\n                            previewMesh.position.set(posX, posY, posZ);\n                            previewMesh.visible = true;\n                        }\n                    }\n                } else {\n                    const volumeIntersects = raycaster.intersectObjects([volumeMesh]);\n                    if (volumeIntersects.length > 0) {\n                        const centerIndex = Math.floor((GRID_SIZE - 1) / 2);\n                        const pos = START_POS + centerIndex * TOTAL_BLOCK_SIZE;\n                        previewMesh.position.set(pos, pos, pos);\n                        previewMesh.visible = true;\n                    }\n                }\n            }\n        }\n        function handleEditClick() {\n            raycaster.setFromCamera(mouse, camera);\n            if (currentMode === 'remove' && allBlocks.length > 0) {\n                const intersects = raycaster.intersectObjects(allBlocks, true);\n                if (intersects.length > 0) {\n                    const gridPos = intersects[0].object.userData.gridPos;\n                    removeBlock(gridPos.x, gridPos.y, gridPos.z);\n                }\n            } else if (currentMode === 'add') {\n                if (allBlocks.length > 0) {\n                    const intersects = raycaster.intersectObjects(allBlocks, true);\n                    if (intersects.length > 0) {\n                        const intersection = intersects[0];\n                        const intersectedObject = intersection.object;\n                        const gridPos = intersectedObject.userData.gridPos;\n                        const normal = intersection.face.normal.clone();\n                        const newX = gridPos.x + Math.round(normal.x);\n                        const newY = gridPos.y + Math.round(normal.y);\n                        const newZ = gridPos.z + Math.round(normal.z);\n                        addBlock(newX, newY, newZ);\n                    }\n                } else {\n                    const volumeIntersects = raycaster.intersectObjects([volumeMesh]);\n                    if (volumeIntersects.length > 0) {\n                        const centerIndex = Math.floor((GRID_SIZE - 1) / 2);\n                        addBlock(centerIndex, centerIndex, centerIndex);\n                    }\n                }\n            }\n        }\n        function animate() {\n            requestAnimationFrame(animate);\n            renderer.render(scene, camera);\n        }\n        function onWindowResize() {\n            const container = document.getElementById('container');\n            camera.aspect = container.clientWidth / container.clientHeight;\n            camera.updateProjectionMatrix();\n            renderer.setSize(container.clientWidth, container.clientHeight);\n        }\n        window.onload = init;\n    <\/script>\n<\/body>\n<\/html>\n";
+            var iframe = document.getElementById('game4-iframe');
+
+            // Use document.write() — avoids blob: null-origin which breaks localStorage & WebGL
+            var doc = iframe.contentDocument || iframe.contentWindow.document;
+            doc.open('text/html', 'replace');
+            doc.write(game4Html);
+            doc.close();
+
+            // After iframe content loads, force resize so Three.js sizes the canvas correctly
+            iframe.onload = function() {
+                iframe.onload = null;
+                try {
+                    iframe.contentWindow.dispatchEvent(new Event('resize'));
+                } catch(err) {}
+            };
+        }
+
+        // =========================================
+        // LOGIKA GRY 1 (Klocki i Energia)
+        // =========================================
+        const i18n = {
+            pl: { title: "Kosmiczna Matematyka!", add: "Dodawanie", sub: "Odejmowanie", mul: "Mnożenie", div: "Dzielenie", comp: "Większe / Mniejsze", compl10: "Dopełnianie do 10", logbook: "Dziennik", rules: "Zasady Gry", rank: "Ranga:", rank0: "Kosmiczny Kadet", rank1: "Pilot", rank2: "Kapitan Galaktyki", rank3: "Mistrz Wszechświata", chooseLevel: "Wybierz Poziom", easy: "Łatwy", medium: "Średni", hard: "Trudny", points: "punktów", timeMode: "Misja na czas (60s)", back: "Wróć", rulesTitle: "Zasady Misji", rule1: "<strong>Punkty:</strong> Łatwy (+5 pkt), Średni (+10 pkt), Trudny (+15 pkt).", rule2: "<strong>Kombo x2:</strong> Odpowiedz poprawnie 3 razy z rzędu, by włączyć \"Prędkość Światła\" i zdobywać podwójne punkty! Błąd przerywa serię.", rule3: "<strong>Rangi:</strong> Rozwiązuj zadania, by awansować: Kadet ➔ Pilot ➔ Kapitan Galaktyki ➔ Mistrz Wszechświata.", rule4: "<strong>Misja na czas:</strong> Włącz zegar na ekranie poziomu i spróbuj zdobyć jak najwięcej punktów w 60 sekund.", rule5: "<strong>Podpowiedzi:</strong> Jeśli dwa razy wpiszesz zły wynik, system prześle Ci małą wskazówkę. Używaj też Klocków Energii!", understood: "Zrozumiałem!", energy: "Kosmiczna Energia", energyLevel: "Energia:", reset: "Zresetuj", solved: "Zadania:", score: "Punkty:", skip: "Pomiń", check: "Sprawdź", logTitle: "Dziennik Pokładowy", print: "Wydrukuj Dyplom", noErrors: '<i class="fa-solid fa-meteor text-3xl mb-3 text-cyan-400 block animate-pulse"></i> Brak wpisów o awariach.<br>Twoje obliczenia są bezbłędne!', clearLogs: "Wyczyść logi", returnBase: "Wróć do bazy", achievements: "Osiągnięcia Misji", sector: "Sektor Obliczeń", stars: "Punkty", noData: "Brak danych misji!", success: "Sukces!", error: "Błąd, spróbuj ponownie!", hintComp: "Podpowiedź: Policz zera albo użyj palców do porównania!", hintMul: "Podpowiedź: Pamiętaj, mnożenie to po prostu wielokrotne dodawanie.", hintDef: "Podpowiedź: Użyj kosmicznej energii (klocków) po prawej!", hintCompl10: "Podpowiedź: Ile brakuje, żeby mieć pełną dziesiątkę?", timeOut: "Koniec Czasu! Misja zakończona.", typeValue: "Wpisz wartość!", combo: "(x2 KOMBO!)", streak: "Seria:", was: "Było:", given: "Podano:", commander: "Dowódca misji (Nauczyciel):", author: "Autor aplikacji:", enterCommander: "Wpisz imię Dowódcy Misji (np. Nauczyciela):", enterStudent: "Imię Małego Astronauty (Dziecka):", minTasks: "Musisz ukończyć przynajmniej 1 misję, aby zdobyć dyplom!", playerSelect: "Wybór Astronauty", changePlayer: "Zmień", newPlayerPlaceholder: "Wpisz imię...", hello: "Witaj,", confirmDelete: "Czy usunąć tego astronauty?", yes: "Tak", no: "Nie", addPilot: "DODAJ", guest: "Gość" },
+            is: { title: "Geimstærðfræði!", add: "Samlagning", sub: "Frádráttur", mul: "Margföldun", div: "Deiling", comp: "Stærra / Minna", compl10: "Uppfylling í 10", logbook: "Dagbók", rules: "Leikreglur", rank: "Staða:", rank0: "Geimferðanemi", rank1: "Flugmaður", rank2: "Vetrarbrautarstjóri", rank3: "Meistari Alheimsins", chooseLevel: "Veldu Stig", easy: "Auðvelt", medium: "Miðlungs", hard: "Erfitt", points: "stig", timeMode: "Tímaverkefni (60s)", back: "Til baka", rulesTitle: "Reglur", rule1: "<strong>Stig:</strong> Auðvelt (+5), Miðlungs (+10), Erfitt (+15).", rule2: "<strong>Tvöfalt (x2):</strong> 3 rétt í röð gefur tvöfalt!", rule3: "<strong>Stöður:</strong> Hækkaðu í tign með því að svara rétt.", rule4: "<strong>Tímaverkefni:</strong> Fáðu eins mörg stig og þú getur á 60s.", rule5: "<strong>Vísbendingar:</strong> Notaðu geimorkuna hægra megin!", understood: "Skilið!", energy: "Geimorka", energyLevel: "Orka:", reset: "Endurstilla", solved: "Leyst:", score: "Stig:", skip: "Sleppa", check: "Athuga", logTitle: "Flugdagbók", print: "Prenta Skírteini", noErrors: '<i class="fa-solid fa-meteor text-3xl mb-3 text-cyan-400 block animate-pulse"></i> Engar villur!', clearLogs: "Hreinsa", returnBase: "Fara í stöð", achievements: "Árangur", sector: "Svæði", stars: "Stig", noData: "Engin gögn!", success: "Rétt!", error: "Villa, reyndu aftur!", hintComp: "Taldu núllin!", hintMul: "Margföldun er endurtekin samlagning.", hintDef: "Notaðu orkublokkirnar!", hintCompl10: "Hvað vantar mikið upp á 10?", timeOut: "Tíminn búinn!", typeValue: "Sláðu inn gildi!", combo: "(x2 TVÖFALT!)", streak: "Röð:", was: "Var:", given: "Gefið:", commander: "Leiðtogi:", author: "Höfundur:", enterCommander: "Nafn leiðtoga:", enterStudent: "Nafn geimfara:", minTasks: "Kláraðu 1 verkefni fyrst!", playerSelect: "Veldu Geimfara", changePlayer: "Breyta", newPlayerPlaceholder: "Nafn...", hello: "Hæ,", confirmDelete: "Viltu eyða?", yes: "Já", no: "Nei", addPilot: "BÆTA VIÐ", guest: "Gestur" },
+            en: { title: "Space Math!", add: "Addition", sub: "Subtraction", mul: "Multiplication", div: "Division", comp: "Greater / Less", compl10: "Complements to 10", logbook: "Logbook", rules: "Game Rules", rank: "Rank:", rank0: "Space Cadet", rank1: "Pilot", rank2: "Galaxy Captain", rank3: "Master of the Universe", chooseLevel: "Select Level", easy: "Easy", medium: "Medium", hard: "Hard", points: "points", timeMode: "Time Mission (60s)", back: "Back", rulesTitle: "Mission Rules", rule1: "<strong>Points:</strong> Easy (+5), Medium (+10), Hard (+15).", rule2: "<strong>Combo x2:</strong> 3 correct answers in a row!", rule3: "<strong>Ranks:</strong> Solve problems to rank up.", rule4: "<strong>Time Mission:</strong> Get as many points as possible in 60s.", rule5: "<strong>Hints:</strong> Use Energy Blocks on the right!", understood: "Got it!", energy: "Space Energy", energyLevel: "Energy:", reset: "Reset", solved: "Solved:", score: "Score:", skip: "Skip", check: "Check", logTitle: "Flight Log", print: "Print Diploma", noErrors: '<i class="fa-solid fa-meteor text-3xl mb-3 text-cyan-400 block animate-pulse"></i> No errors!', clearLogs: "Clear", returnBase: "Return to base", achievements: "Achievements", sector: "Sector", stars: "Points", noData: "No data!", success: "Success!", error: "Error, try again!", hintComp: "Count the zeros!", hintMul: "Multiplication is repeated addition.", hintDef: "Use the blocks!", hintCompl10: "How much to make 10?", timeOut: "Time's up!", typeValue: "Enter value!", combo: "(x2 COMBO!)", streak: "Streak:", was: "Was:", given: "Given:", commander: "Commander:", author: "Author:", enterCommander: "Commander name:", enterStudent: "Astronaut name:", minTasks: "Complete 1 task first!", playerSelect: "Select Astronaut", changePlayer: "Change", newPlayerPlaceholder: "Name...", hello: "Hi,", confirmDelete: "Delete?", yes: "Yes", no: "No", addPilot: "ADD", guest: "Guest" }
+        };
+
+        let currentLang = 'pl';
+        let players = [];
+        let currentPlayerIndex = -1;
+        let currentOperation = '';
+        let currentDifficulty = 'latwy';
+        let correctAnswer = 0;
+        let targetForComplement = 10;
+        let autoAdvanceTimeout;
+        let isTimeMode = false;
+        let timeLeft = 60;
+        let timerInterval = null;
+        let streak = 0;
+        let currentProblemFails = 0;
+        let tensCount = 0;
+        let onesCount = 0;
+        let playerToDeleteId = null;
+
+        function el(id) { return document.getElementById(id); }
+
+        function setLang(lang) {
+            currentLang = lang;
+            players.forEach(p => { if (['Gość', 'Guest'].includes(p.name)) p.name = i18n[lang].guest; });
+            savePlayersToStorage(); 
+            document.querySelectorAll('#game1-wrapper [data-i18n]').forEach(e => e.innerHTML = i18n[lang][e.getAttribute('data-i18n')]);
+            renderPlayers(); updateRankDisplay(); updateScoreTable(); populateErrorList();
+        }
+
+        function loadPlayersFromStorage() {
+            const saved = localStorage.getItem('kosmiczna_matematyka_players');
+            players = saved ? JSON.parse(saved) : [{ id: 'player-permanent', name: '', isEditing: true, isPermanent: true, scores: { 'dodawanie': 0, 'odejmowanie': 0, 'mnozenie': 0, 'dzielenie': 0, 'porownywanie': 0, 'dopelnianie': 0 }, globalSolvedCount: 0, incorrectAttempts: [] }];
+        }
+        function savePlayersToStorage() { localStorage.setItem('kosmiczna_matematyka_players', JSON.stringify(players)); }
+
+        function getRankNameByCount(c) {
+            if (c < 10) return i18n[currentLang].rank0; if (c < 25) return i18n[currentLang].rank1;
+            if (c < 50) return i18n[currentLang].rank2; return i18n[currentLang].rank3;
+        }
+        function getRankName() { return currentPlayerIndex === -1 ? getRankNameByCount(0) : getRankNameByCount(players[currentPlayerIndex].globalSolvedCount); }
+        function updateRankDisplay() { if(el('menu-rank')) el('menu-rank').textContent = getRankName(); }
+
+        function renderPlayers() {
+            const grid = el('players-grid'); if (!grid) return; grid.innerHTML = '';
+            players.forEach((p, i) => {
+                const card = document.createElement('div');
+                const totalScore = Object.values(p.scores).reduce((a,b)=>a+b,0);
+                const rankName = getRankNameByCount(p.globalSolvedCount);
+                const delBtn = (!p.isPermanent || p.name) ? `<button onmousedown="event.stopPropagation(); deletePlayer('${p.id}')" class="absolute top-4 right-5 text-slate-500 hover:text-red-400"><i class="fa-solid fa-xmark"></i></button>` : '';
+                
+                card.className = 'relative bg-[#1e2538] rounded-[2rem] p-5 border border-[#313a55] hover:border-indigo-500 transition-all cursor-pointer flex flex-col items-center justify-center h-56 w-64';
+                card.onclick = (e) => { if(e.target.tagName !== 'INPUT' && !e.target.closest('button')) selectPlayer(p.id); };
+                
+                if (p.name && !p.isEditing) {
+                    card.innerHTML = `${delBtn}<div class="w-16 h-16 rounded-full border bg-[#161b2b] flex items-center justify-center mb-5"><i class="fa-solid fa-rocket text-3xl text-slate-400"></i></div><h3 class="text-xl font-black text-white mb-2">${p.name}</h3><p class="text-[0.65rem] text-indigo-300">${rankName}</p><div class="text-yellow-400"><i class="fa-solid fa-coins"></i> ${totalScore}</div>`;
+                } else {
+                    card.innerHTML = `${delBtn}<div class="w-16 h-16 rounded-full border bg-[#161b2b] flex items-center justify-center mb-4"><i class="fa-solid fa-rocket text-3xl text-slate-400"></i></div><input type="text" id="new-player-input-${p.id}" value="${p.name}" class="w-[90%] bg-[#111522] border border-[#2d3748] rounded-full py-2 px-4 text-center text-slate-300 mb-3" onclick="event.stopPropagation()" onblur="saveNewPlayer(this.value, '${p.id}')" onkeypress="if(event.key==='Enter') this.blur()"><p class="text-[0.65rem] text-indigo-200">${rankName}</p><div class="text-yellow-400"><i class="fa-solid fa-coins"></i> ${totalScore}</div>`;
+                }
+                grid.appendChild(card);
+            });
+            if (players.length < 4) {
+                const addCard = document.createElement('div'); addCard.onclick = () => { players.push({ id: 'p-'+Date.now(), name: '', isEditing: true, scores: { 'dodawanie': 0, 'odejmowanie': 0, 'mnozenie': 0, 'dzielenie': 0, 'porownywanie': 0, 'dopelnianie': 0 }, globalSolvedCount: 0, incorrectAttempts: [] }); savePlayersToStorage(); renderPlayers(); };
+                addCard.className = 'relative rounded-[2rem] p-5 border-[2px] border-dashed border-[#313a55] hover:border-indigo-500 cursor-pointer flex flex-col items-center justify-center h-56 w-64 text-white'; addCard.innerHTML = `<i class="fa-solid fa-plus text-3xl"></i><div class="mt-2 text-sm font-bold">${i18n[currentLang].addPilot}</div>`; grid.appendChild(addCard);
+            }
+        }
+
+        function saveNewPlayer(name, id) {
+            const idx = players.findIndex(p=>p.id===id); if(idx===-1) return;
+            const p = players[idx]; const tr = name.trim();
+            if (tr) { p.name = tr; p.isEditing = false; }
+            else if (p.isPermanent && (p.globalSolvedCount>0)) { p.name = i18n[currentLang].guest; p.isEditing = false; }
+            else if (!p.isPermanent) { players.splice(idx, 1); if(currentPlayerIndex===idx) currentPlayerIndex=-1; }
+            savePlayersToStorage(); renderPlayers();
+            if(currentPlayerIndex!==-1) el('current-player-name-display').textContent = players[currentPlayerIndex].name;
+        }
+
+        function selectPlayer(id) {
+            const idx = players.findIndex(p=>p.id===id); if(idx===-1) return;
+            if (players[idx].isEditing) { const inp = el(`new-player-input-${id}`); if(inp && inp.value.trim()) { players[idx].name=inp.value.trim(); players[idx].isEditing=false; savePlayersToStorage(); } else if(players[idx].isPermanent){ players[idx].name=i18n[currentLang].guest; players[idx].isEditing=false; savePlayersToStorage();} else return; }
+            currentPlayerIndex = idx; el('current-player-name-display').textContent = players[idx].name; showMenu();
+        }
+
+        function deletePlayer(id) { playerToDeleteId = id; el('delete-modal').classList.remove('hidden'); }
+        function closeDeleteModal() { playerToDeleteId = null; el('delete-modal').classList.add('hidden'); }
+        function confirmDelete() {
+            const idx = players.findIndex(p=>p.id===playerToDeleteId);
+            if(idx!==-1) {
+                if(players[idx].isPermanent) { players[idx] = { id: players[idx].id, name: '', isEditing: true, isPermanent: true, scores: { 'dodawanie': 0, 'odejmowanie': 0, 'mnozenie': 0, 'dzielenie': 0, 'porownywanie': 0, 'dopelnianie': 0 }, globalSolvedCount: 0, incorrectAttempts: [] }; }
+                else { players.splice(idx, 1); }
+                if(currentPlayerIndex===idx) currentPlayerIndex=-1; savePlayersToStorage(); renderPlayers();
+            } closeDeleteModal();
+        }
+
+        function showPlayerScreen() { stopTimer(); ['menu-screen','game-and-blocks-wrapper','score-summary','error-summary-screen','difficulty-screen','rules-screen'].forEach(id=>el(id).classList.add('hidden')); el('player-screen').classList.remove('hidden'); renderPlayers(); }
+        function showMenu() { stopTimer(); updateRankDisplay(); ['player-screen','game-and-blocks-wrapper','score-summary','error-summary-screen','difficulty-screen','rules-screen','blocks-wrapper'].forEach(id=>el(id).classList.add('hidden')); el('menu-screen').classList.remove('hidden'); }
+        function showSummaryScreen() { stopTimer(); updateRankDisplay(); ['menu-screen','difficulty-screen','rules-screen','game-and-blocks-wrapper','score-summary','blocks-wrapper'].forEach(id=>el(id).classList.add('hidden')); el('error-summary-screen').classList.remove('hidden'); if(currentPlayerIndex!==-1) el('student-input').value = players[currentPlayerIndex].name; populateErrorList(); }
+        function showRulesScreen() { stopTimer(); updateRankDisplay(); ['menu-screen','difficulty-screen','game-and-blocks-wrapper','score-summary','error-summary-screen','blocks-wrapper'].forEach(id=>el(id).classList.add('hidden')); el('rules-screen').classList.remove('hidden'); }
+        
+        function selectOperation(op) { currentOperation = op; ['menu-screen','rules-screen'].forEach(id=>el(id).classList.add('hidden')); el('difficulty-screen').classList.remove('hidden'); }
+
+        function startGame(diff) {
+            currentDifficulty = diff; const p = players[currentPlayerIndex];
+            el('score').textContent = p.scores[currentOperation]; el('solved-count').textContent = p.globalSolvedCount;
+            isTimeMode = el('time-mode-toggle').checked; streak = 0; updateStreakDisplay();
+            ['difficulty-screen','menu-screen','rules-screen','error-summary-screen'].forEach(id=>el(id).classList.add('hidden'));
+            ['game-and-blocks-wrapper','score-summary'].forEach(id=>el(id).classList.remove('hidden'));
+            el('operation-title').innerHTML = `<span class="hidden md:inline">${i18n[currentLang][currentOperation === 'dodawanie'?'add':currentOperation === 'odejmowanie'?'sub':currentOperation === 'mnozenie'?'mul':currentOperation === 'dzielenie'?'div':currentOperation === 'porownywanie'?'comp':'compl10']}</span>`;
+            if (currentOperation === 'porownywanie') { el('numeric-input-section').classList.add('hidden'); el('check-btn').classList.add('hidden'); el('comparison-buttons').classList.remove('hidden'); el('blocks-wrapper').classList.add('hidden'); } 
+            else { el('numeric-input-section').classList.remove('hidden'); el('check-btn').classList.remove('hidden'); el('comparison-buttons').classList.add('hidden'); el('blocks-wrapper').classList.remove('hidden'); resetBlocks(); el('answer-input').disabled=false; }
+            updateScoreTable(); if(isTimeMode) startTimer(); else stopTimer(); nextProblem();
+        }
+
+        function updateBlocksVisuals() {
+            el('tens-container').innerHTML = ''; for(let i=0;i<tensCount;i++) el('tens-container').innerHTML += '<div class="block-ten"></div>';
+            el('ones-container').innerHTML = ''; for(let i=0;i<onesCount;i++) el('ones-container').innerHTML += '<div class="block-one"></div>';
+            el('blocks-total').textContent = (tensCount*10)+onesCount; if(el('answer-input') && currentOperation !== 'porownywanie') el('answer-input').value = ((tensCount*10)+onesCount)>0?((tensCount*10)+onesCount):'';
+        }
+        function addTen() { if(tensCount<15) { tensCount++; updateBlocksVisuals(); } }
+        function removeTen() { if(tensCount>0) { tensCount--; updateBlocksVisuals(); } else if(onesCount>=10) { onesCount-=10; updateBlocksVisuals(); } }
+        function addOne() { if(onesCount<30) { onesCount++; updateBlocksVisuals(); } }
+        function removeOne() { if(onesCount>0) { onesCount--; updateBlocksVisuals(); } else if(tensCount>0) { tensCount--; onesCount+=9; updateBlocksVisuals(); } }
+        function resetBlocks() { tensCount=0; onesCount=0; updateBlocksVisuals(); if(el('answer-input')) el('answer-input').value=''; }
+
+        function startTimer() { clearInterval(timerInterval); timeLeft=60; el('timer-text').textContent=timeLeft; el('timer-wrapper').classList.remove('hidden'); timerInterval = setInterval(()=>{ timeLeft--; el('timer-text').textContent=timeLeft; if(timeLeft<=0){clearInterval(timerInterval); endGameByTime();} }, 1000); }
+        function stopTimer() { clearInterval(timerInterval); el('timer-wrapper').classList.add('hidden'); }
+        function endGameByTime() { el('message').innerHTML = `<span class="text-orange-400">Czas minął!</span>`; el('check-btn').disabled=true; el('next-btn').disabled=false; }
+
+        function generateProblem() {
+            currentProblemFails = 0; let n1, n2; const diffMap = {'latwy':{a:20,m:5},'sredni':{a:50,m:10},'trudny':{a:100,m:15}}; const m = diffMap[currentDifficulty];
+            if(currentOperation==='dodawanie') { n1=Math.floor(Math.random()*m.a)+1; n2=Math.floor(Math.random()*m.a)+1; correctAnswer=n1+n2; el('operator').innerHTML='<i class="fa-solid fa-plus"></i>'; }
+            else if(currentOperation==='odejmowanie') { n1=Math.floor(Math.random()*m.a)+1; n2=Math.floor(Math.random()*n1)+1; correctAnswer=n1-n2; el('operator').innerHTML='<i class="fa-solid fa-minus"></i>'; }
+            else if(currentOperation==='mnozenie') { n1=Math.floor(Math.random()*m.m)+1; n2=Math.floor(Math.random()*m.m)+1; correctAnswer=n1*n2; el('operator').innerHTML='<i class="fa-solid fa-xmark"></i>'; }
+            else if(currentOperation==='dzielenie') { const d=Math.floor(Math.random()*m.m)+2; const r=Math.floor(Math.random()*m.m)+2; n1=d*r; n2=d; correctAnswer=r; el('operator').innerHTML='<i class="fa-solid fa-divide"></i>'; }
+            else if(currentOperation==='porownywanie') { n1=Math.floor(Math.random()*m.a*2)+1; n2=Math.floor(Math.random()*m.a*2)+1; correctAnswer=(n1>n2)?'>':(n1<n2)?'<':'='; el('operator').textContent='?'; el('equals-sign').textContent=''; }
+            else if(currentOperation==='dopelnianie') { targetForComplement=(currentDifficulty==='sredni')?20:(currentDifficulty==='trudny')?100:10; n1=Math.floor(Math.random()*(targetForComplement-1))+1; correctAnswer=targetForComplement-n1; el('operator').innerHTML='<i class="fa-solid fa-plus"></i>'; el('equals-sign').textContent='= '+targetForComplement; }
+            
+            el('num1').textContent=n1; if(currentOperation!=='dopelnianie') el('num2').textContent=n2; else el('num2').innerHTML='<span class="text-pink-400">?</span>';
+            if(currentOperation!=='porownywanie' && currentOperation!=='dopelnianie') el('equals-sign').textContent='=';
+        }
+
+        function checkAnswer(btnVal) {
+            let uAns = currentOperation==='porownywanie' ? btnVal : parseInt(el('answer-input').value);
+            if(uAns===correctAnswer) {
+                streak++; let pts = (currentDifficulty==='latwy'?5:currentDifficulty==='sredni'?10:15) * (streak>=3?2:1);
+                players[currentPlayerIndex].scores[currentOperation]+=pts; players[currentPlayerIndex].globalSolvedCount++; savePlayersToStorage();
+                el('score').textContent=players[currentPlayerIndex].scores[currentOperation]; el('solved-count').textContent=players[currentPlayerIndex].globalSolvedCount;
+                el('message').innerHTML = `<span class="text-emerald-400">Dobrze! +${pts}</span>`; updateStreakDisplay();
+                el('check-btn').disabled=true; el('next-btn').disabled=true; setTimeout(()=>{if(!isTimeMode||timeLeft>0) nextProblem();}, 1500);
+            } else {
+                streak=0; currentProblemFails++; updateStreakDisplay();
+                el('message').innerHTML = `<span class="text-red-400">Błąd!</span>`;
+                players[currentPlayerIndex].incorrectAttempts.push({num1:parseInt(el('num1').textContent), operator:el('operator').innerText, num2:(currentOperation==='dopelnianie'?targetForComplement:parseInt(el('num2').textContent)), userAnswer:uAns, correctAnswer:correctAnswer, operation:currentOperation});
+                savePlayersToStorage(); el('next-btn').disabled=false;
+            }
+        }
+
+        function nextProblem() { generateProblem(); el('message').textContent=''; el('next-btn').disabled=true; if(currentOperation!=='porownywanie'){ el('check-btn').disabled=false; resetBlocks(); el('answer-input').focus(); } }
+        function updateStreakDisplay() { el('streak-wrapper').classList.toggle('hidden', streak===0); el('streak-count').textContent=streak; }
+        function updateScoreTable() { if(currentPlayerIndex === -1 || !players[currentPlayerIndex]) return; el('score-table-body').innerHTML=''; const sc=players[currentPlayerIndex].scores; Object.keys(sc).forEach(k=>{if(sc[k]>0) el('score-table-body').innerHTML+=`<tr><td class="py-2">${k}</td><td class="py-2 text-yellow-400">${sc[k]}</td></tr>`;}); }
+        function populateErrorList() { if(currentPlayerIndex === -1 || !players[currentPlayerIndex]) return; el('error-list').innerHTML=''; players[currentPlayerIndex].incorrectAttempts.forEach(e=>{ el('error-list').innerHTML+=`<div class="p-2 bg-red-900/50 mb-2 rounded">${e.num1} ${e.operator} ${e.num2} (podałeś: ${e.userAnswer}, poprawne: ${e.correctAnswer})</div>`; }); }
+        function clearErrors() { players[currentPlayerIndex].incorrectAttempts=[]; savePlayersToStorage(); populateErrorList(); }
+        
+        function printDiploma() {
+            el('g1-diploma-print-area').classList.add('active-print');
+            el('print-student').textContent = el('student-input').value || players[currentPlayerIndex].name;
+            el('print-rank').textContent = getRankName();
+            el('print-solved').textContent = players[currentPlayerIndex].globalSolvedCount;
+            el('print-commander').textContent = el('commander-input').value;
+            el('print-date').textContent = new Date().toLocaleDateString();
+            window.print();
+            el('g1-diploma-print-area').classList.remove('active-print');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => { 
+            setGlobalLang(globalLang); // Inicjalizacja języka z LocalStorage
+            loadPlayersFromStorage(); 
+        });
+
+        // Tło Canvas
+        const cvs1 = el('starfield'); const ctx1 = cvs1.getContext('2d'); let stars1 = [];
+        window.addEventListener('resize', ()=> { cvs1.width=window.innerWidth; cvs1.height=window.innerHeight; }); cvs1.width=window.innerWidth; cvs1.height=window.innerHeight;
+        for(let i=0;i<600;i++) stars1.push({x:Math.random()*2000-1000, y:Math.random()*2000-1000, z:Math.random()*2000});
+        function anim1() {
+            ctx1.clearRect(0,0,cvs1.width,cvs1.height); const cx=cvs1.width/2, cy=cvs1.height/2;
+            for(let s of stars1) {
+                s.z-=2; if(s.z<=0){s.x=Math.random()*2000-1000; s.y=Math.random()*2000-1000; s.z=2000;}
+                const px=cx+(s.x/s.z)*800, py=cy+(s.y/s.z)*800;
+                if(px>0&&px<cvs1.width&&py>0&&py<cvs1.height){ ctx1.fillStyle='#fff'; ctx1.fillRect(px,py,1.5,1.5); }
+            } requestAnimationFrame(anim1);
+        } anim1();
+
+
+        // =========================================
+        // LOGIKA GRY 2 (Akademia Galaktyczna)
+        // =========================================
+        const g2_TRANSLATIONS = {
+            pl: {
+                appTitle: "Akademia", goal: "Cel", coins: "monet", 
+                addTitle: "Start Rakiety", addDesc: "Dodawanie dużych liczb",
+                subTitle: "Błyskawica", subDesc: "Kosmiczne odejmowanie",
+                multTitle: "Deszcz Asteroid", multDesc: "Pisemne mnożenie",
+                divTitle: "Czarna Dziura", divDesc: "Krótkie dzielenie",
+                algTitle: "Sygnał X", algDesc: "Równania z X",
+                seqTitle: "Orbity i Ciągi", seqDesc: "Odkryj regułę ciągu",
+                chainTitle: "Kwantowy Komputer", chainDesc: "Łańcuchy działań",
+                certBtn: "Generuj Certyfikat", missionComplete: "Misja Zakończona!",
+                yourScore: "Twój wynik to", coinsEarned: "Zarobione gwiezdne monety:",
+                backToBase: "Wróć do Bazy", great: "Świetnie!", correctWas: "Prawidłowo:",
+                comboBroken: "Seria przerwana :(", certCreator: "Kreator Certyfikatu",
+                certInfo: "Wypełnij dane, aby wygenerować oficjalny Certyfikat Akademii!",
+                cadetName: "Imię Kadeta:", placeholderStudent: "np. Jan Kowalski",
+                commanderName: "Dowódca misji:", placeholderTeacher: "np. mgr Anna Nowak",
+                certData: "Dane na dyplomie:", currentRank: "Aktualna Ranga:",
+                solvedTasks: "Rozwiązanych zadań:", printBtn: "DRUKUJ CERTYFIKAT",
+                printTip: 'Pamiętaj włączyć "Drukuj tła / Background graphics"!',
+                certWord: "CERTYFIKAT", certSub: "Akademii Galaktycznej",
+                receives: "Otrzymuje:", achievedRank: "Ranga:",
+                solvedCorrectly: "Rozwiązano zadań:", missionDate: "Data:",
+                congrats: "Gratulacje od Dowództwa Galaktyki!", commander: "Dowódca misji:",
+                author: "Autor aplikacji:",
+                expAdd: "Dodawaj od prawej do lewej strony.",
+                expSub: "Jeśli brakuje na górze, \"pożycz\" z rzędu obok!",
+                expMult: "Mnożymy od prawej. Pamiętaj o jedynkach w pamięci!",
+                expDiv: "Mała cyfra to reszta. Połącz ją z kolejną cyfrą dzielnej!",
+                expAlg: "Znajdź brakujący element (X).",
+                expSeq: "Jaka kosmiczna reguła działa w tym ciągu?",
+                expChain: "Pamiętaj: najpierw mnożenie, potem dodawanie i odejmowanie.",
+                expLongMult: "Mnożenie wielocyfrowe: pomnóż przez jedności, potem przez dziesiątki i dodaj!",
+                longMultHint: "Zsumuj częściowe wyniki!",
+                ruleDouble: "Podwój",
+                rank1: "Kosmiczny Kadet", rank2: "Odkrywca", rank3: "Kapitan",
+                rank4: "Mistrz", rank5: "Strażnik Wszechświata",
+                diffEasy: "Łatwy", diffMed: "Średni", diffHard: "Trudny",
+                catAdd: "Dodawanie", catSub: "Odejmowanie", catMult: "Mnożenie", catDiv: "Dzielenie", catAlg: "Algebra", catSeq: "Ciągi", catChain: "Łańcuchy",
+                selectPilot: "WYBIERZ KADETA", emptyName: "Wpisz imię...", pilot: "KADET", addPilot: "DODAJ KADETA",
+                resetConfirmTitle: "Czy na pewno?", resetConfirmDesc: "To działanie usunie monety Akademii. Kontynuować?",
+                resetYes: "Tak", resetNo: "Nie", showHint: "Pokaż podpowiedź",
+                multiplesHint: "Ściąga z mnożenia",
+                helpersToggle: "Ułatwienia",
+                tutHeaderBtn: "Instrukcja",
+                tutTitle: "Krótkie Dzielenie",
+                tutP1: "Oto jak szybko dzielić pisemnie:",
+                tutL1: "Dzielimy od lewej strony.",
+                tutL2: "Zapisujemy wynik na górze.",
+                tutL3: "Ewentualną resztę zapisujemy malutką cyfrą przed kolejną liczbą.",
+                tutL4: "I tak do samego końca!",
+                tutBtn: "Rozumiem!",
+                longStep1: "Krok 1: Pomnóż przez jedności.",
+                longStep2: "Krok 2: Pomnóż przez dziesiątki (dopisz 0!).",
+                longStepSum: "Dodaj wyniki do siebie!"
+            },
+            is: { appTitle: "Akademía", goal: "Markmið", coins: "mynt", addTitle: "Samlagning", addDesc: "Stórar tölur", subTitle: "Frádráttur", subDesc: "Stórar tölur", multTitle: "Margföldun", multDesc: "Skrifleg", divTitle: "Deiling", divDesc: "Hröð deiling", algTitle: "Algebru X", algDesc: "Finna X", seqTitle: "Raðir", seqDesc: "Hver er reglan?", chainTitle: "Keðjur", chainDesc: "Röð aðgerða", certBtn: "Skírteini", missionComplete: "Lokið!", yourScore: "Stig:", coinsEarned: "Mynt:", backToBase: "Aftur", great: "Frábært!", correctWas: "Rétt:", comboBroken: "Röð rofin :(", certCreator: "Skírteini", certInfo: "Fylltu út gögnin.", cadetName: "Nafn:", placeholderStudent: "Jón", commanderName: "Kennari:", placeholderTeacher: "Anna", certData: "Gögn:", currentRank: "Staða:", solvedTasks: "Leyst:", printBtn: "PRENTA", printTip: 'Kveikja á Background graphics!', certWord: "SKÍRTEINI", certSub: "Akademía", receives: "Veitist:", achievedRank: "Staða:", solvedCorrectly: "Leyst dæmi:", missionDate: "Dags:", congrats: "Til hamingju!", commander: "Kennari:", author: "Höfundur:", expAdd: "Reikna frá hægri.", expSub: "Fá lán ef vantar.", expMult: "Margfalda frá hægri.", expDiv: "Lítil tala er afgangur.", expAlg: "Finna X.", expSeq: "Hver er reglan?", expChain: "Margföldun fyrst.", expLongMult: "Löng margföldun.", longMultHint: "Leggja saman.", ruleDouble: "Tvöfalda", rank1: "Geimkadett", rank2: "Könnuður", rank3: "Kapteinn", rank4: "Meistari", rank5: "Vörður", diffEasy: "Létt", diffMed: "Miðlungs", diffHard: "Erfitt", catAdd: "Samlagning", catSub: "Frádráttur", catMult: "Margföldun", catDiv: "Deiling", catAlg: "Algebru", catSeq: "Raðir", catChain: "Keðjur", selectPilot: "VELJA", emptyName: "Nafn...", pilot: "NEMI", addPilot: "BÆTA", resetConfirmTitle: "Viss?", resetConfirmDesc: "Eyða öllu?", resetYes: "Já", resetNo: "Nei", showHint: "Vísbending", multiplesHint: "Margfeldi", helpersToggle: "Aðstoð", tutHeaderBtn: "Aðstoð", tutTitle: "Deiling", tutP1: "Svona virkar það:", tutL1: "Deila frá vinstri.", tutL2: "Svar uppi.", tutL3: "Afgangur minnkar.", tutL4: "Klára.", tutBtn: "Skil!", longStep1: "Skref 1.", longStep2: "Skref 2.", longStepSum: "Samtals." },
+            en: { appTitle: "Academy", goal: "Goal", coins: "coins", addTitle: "Addition", addDesc: "Big numbers", subTitle: "Subtraction", subDesc: "Borrowing", multTitle: "Multiplication", multDesc: "Long form", divTitle: "Division", divDesc: "Short form", algTitle: "Algebra X", algDesc: "Find X", seqTitle: "Sequences", seqDesc: "Find the rule", chainTitle: "Chains", chainDesc: "Order of operations", certBtn: "Certificate", missionComplete: "Done!", yourScore: "Score:", coinsEarned: "Coins:", backToBase: "Back", great: "Great!", correctWas: "Correct:", comboBroken: "Combo broken :(", certCreator: "Certificate Maker", certInfo: "Fill in details.", cadetName: "Name:", placeholderStudent: "John", commanderName: "Teacher:", placeholderTeacher: "Anna", certData: "Data:", currentRank: "Rank:", solvedTasks: "Solved:", printBtn: "PRINT", printTip: 'Enable Background graphics!', certWord: "CERTIFICATE", certSub: "Academy", receives: "Awarded to:", achievedRank: "Rank:", solvedCorrectly: "Solved:", missionDate: "Date:", congrats: "Congrats!", commander: "Teacher:", author: "Author:", expAdd: "Add from right.", expSub: "Borrow if needed.", expMult: "Multiply from right.", expDiv: "Small number is remainder.", expAlg: "Find X.", expSeq: "Find the rule.", expChain: "Multiply first.", expLongMult: "Long mult.", longMultHint: "Sum it up.", ruleDouble: "Double", rank1: "Cadet", rank2: "Explorer", rank3: "Captain", rank4: "Master", rank5: "Guardian", diffEasy: "Easy", diffMed: "Medium", diffHard: "Hard", catAdd: "Add", catSub: "Sub", catMult: "Mult", catDiv: "Div", catAlg: "Alg", catSeq: "Seq", catChain: "Chain", selectPilot: "SELECT", emptyName: "Name...", pilot: "CADET", addPilot: "ADD", resetConfirmTitle: "Sure?", resetConfirmDesc: "Delete all?", resetYes: "Yes", resetNo: "No", showHint: "Hint", multiplesHint: "Multiples", helpersToggle: "Helpers", tutHeaderBtn: "Help", tutTitle: "Division", tutP1: "How to:", tutL1: "Divide from left.", tutL2: "Result on top.", tutL3: "Remainder tiny.", tutL4: "Finish.", tutBtn: "Got it!", longStep1: "Step 1.", longStep2: "Step 2.", longStepSum: "Sum." }
+        };
+
+        let g2_lang = 'pl';
+        let g2_users = JSON.parse(localStorage.getItem('spaceMath_v5_users')) || [{ name: '', coins: 0, sAdd: 0, sSub: 0, sMult: 0, sDiv: 0, sAlg: 0, sSeq: 0, sChain: 0 }];
+        let g2_activeIdx = parseInt(localStorage.getItem('spaceMath_v5_activeIdx') || '-1');
+        let g2_resetTarget = null;
+        let g2_showVisualHelpers = localStorage.getItem('spaceMathHelpers') !== 'false';
+        let g2_gameMode = null;
+        let g2_score = 0;
+        let g2_questionCount = 0;
+        let g2_currentQuestion = null;
+        let g2_userAnswer = '';
+        let g2_feedback = null;
+        let g2_isHintVisible = false;
+        let g2_sessionCoins = 0;
+        let g2_combo = 0;
+        let g2_earnedJustNow = 0;
+        let g2_currentDifficulty = parseInt(localStorage.getItem('spaceMathDiff') || '2');
+        let g2_timeout;
+
+        function g2_el(id) { return document.getElementById(id); }
+        function g2_saveUsers() { localStorage.setItem('spaceMath_v5_users', JSON.stringify(g2_users)); }
+
+        function g2_setLang(newLang) {
+            g2_lang = newLang;
+            const t = g2_TRANSLATIONS[g2_lang];
+            
+            const texts = ['appTitle', 'goal', 'addTitle', 'addDesc', 'subTitle', 'subDesc', 'multTitle', 'multDesc', 'divTitle', 'divDesc', 'algTitle', 'algDesc', 'seqTitle', 'seqDesc', 'chainTitle', 'chainDesc', 'certBtn', 'missionComplete', 'yourScore', 'coinsEarned', 'backToBase', 'certCreator', 'certInfo', 'cadetName', 'commanderName', 'certData', 'currentRank', 'solvedTasks', 'printBtn', 'printTip', 'great', 'correctWas', 'comboBroken', 'resetConfirmTitle', 'resetConfirmDesc', 'resetYes', 'resetNo', 'selectPilot', 'author', 'certWord', 'certSub', 'receives', 'achievedRank', 'solvedCorrectly', 'missionDate', 'congrats', 'commander', 'helpersToggle', 'tutHeaderBtn', 'tutTitle', 'tutP1', 'tutL1', 'tutL2', 'tutL3', 'tutL4', 'tutBtn'];
+            texts.forEach(key => {
+                if (g2_el(`g2-t-${key}`)) g2_el(`g2-t-${key}`).innerText = t[key];
+                if (g2_el(`g2-p-${key}`)) g2_el(`g2-p-${key}`).innerText = t[key];
+            });
+            g2_renderProfileList(); g2_updateMenuUI();
+        }
+
+        function g2_getRankInfo(coins, t) {
+            if (coins < 100) return { title: t.rank1, nextAt: 100, color: 'text-slate-400', icon: 'rocket' };
+            if (coins < 300) return { title: t.rank2, nextAt: 300, color: 'text-emerald-400', icon: 'radar' };
+            if (coins < 600) return { title: t.rank3, nextAt: 600, color: 'text-cyan-400', icon: 'star' };
+            if (coins < 1000) return { title: t.rank4, nextAt: 1000, color: 'text-fuchsia-400', icon: 'orbit' };
+            return { title: t.rank5, nextAt: null, color: 'text-yellow-400', icon: 'crown' };
+        }
+
+        function g2_renderProfileList() {
+            const list = g2_el('g2-profile-list'); if (!list) return;
+            const t = g2_TRANSLATIONS[g2_lang]; list.innerHTML = '';
+            g2_users.forEach((u, i) => {
+                const rank = g2_getRankInfo(u.coins, t);
+                const nameMarkup = u.name ? `<div class="font-bold text-white text-base truncate w-full text-center py-1">${u.name}</div>` : `<input id="g2-name-input-${i}" type="text" value="${u.name}" oninput="g2_handleNameChange(${i}, this.value)" class="w-full bg-black/40 border border-slate-600 rounded-lg p-1 text-center text-sm text-white focus:outline-none" placeholder="${t.emptyName}" onclick="event.stopPropagation()">`;
+                const card = document.createElement('div');
+                card.className = "relative bg-slate-800/80 border border-slate-700 p-4 rounded-3xl flex flex-col items-center gap-2 transition-all hover:border-indigo-500 cursor-pointer group";
+                card.onclick = () => g2_selectUser(i);
+                card.innerHTML = `<button onclick="g2_removePilot(${i}, event)" class="absolute top-3 right-3 p-1.5 text-slate-500 hover:text-red-500 opacity-0 group-hover:opacity-100 z-30"><i data-lucide="x" class="w-4 h-4"></i></button>
+                                  <div class="p-3 bg-slate-900 rounded-full border-2 border-indigo-500/30 ${rank.color}"><i data-lucide="${rank.icon}" class="w-8 h-8"></i></div>
+                                  ${nameMarkup}<div class="text-[9px] text-indigo-300 font-bold uppercase">${rank.title}</div>
+                                  <div class="text-yellow-400 font-bold flex items-center gap-1 text-xs"><i data-lucide="coins" class="w-3 h-3"></i> ${u.coins}</div>`;
+                list.appendChild(card);
+            });
+            if (g2_users.length < 8) {
+                const addCard = document.createElement('div');
+                addCard.className = "bg-indigo-900/20 border-2 border-dashed border-indigo-500/30 p-4 rounded-3xl flex flex-col items-center justify-center cursor-pointer min-h-[140px]";
+                addCard.onclick = g2_addNewPilot; addCard.innerHTML = `<div class="p-3 bg-indigo-500/20 rounded-full text-indigo-400"><i data-lucide="plus" class="w-8 h-8"></i></div><div class="font-bold text-indigo-300 text-xs">${t.addPilot}</div>`;
+                list.appendChild(addCard);
+            }
+            if(window.lucide) lucide.createIcons();
+        }
+
+        function g2_handleNameChange(idx, val) { g2_users[idx].name = val; g2_saveUsers(); }
+        function g2_selectUser(idx) {
+            const inp = g2_el(`g2-name-input-${idx}`);
+            if (inp) { if (inp.value.trim() !== "") g2_users[idx].name = inp.value.trim(); else if (!g2_users[idx].name) g2_users[idx].name = g2_TRANSLATIONS[g2_lang].pilot + " " + (idx+1); }
+            g2_activeIdx = idx; localStorage.setItem('spaceMath_v5_activeIdx', g2_activeIdx); g2_saveUsers(); g2_showScreen('g2-menu-screen');
+        }
+        function g2_addNewPilot() { if (g2_users.length >= 8) return; g2_users.push({ name: '', coins: 0, sAdd: 0, sSub: 0, sMult: 0, sDiv: 0, sAlg: 0, sSeq: 0, sChain: 0 }); g2_saveUsers(); g2_renderProfileList(); }
+        function g2_removePilot(idx, ev) { if(ev) ev.stopPropagation(); g2_resetTarget = idx; g2_el('g2-reset-modal').classList.remove('hidden'); }
+        
+        function g2_openResetModal(target) { g2_resetTarget = target; g2_el('g2-reset-modal').classList.remove('hidden'); }
+        function g2_closeResetModal() { g2_el('g2-reset-modal').classList.add('hidden'); }
+        function g2_resetProgress() {
+            if (g2_resetTarget === 'current') { g2_users[g2_activeIdx] = { name: g2_users[g2_activeIdx].name, coins: 0, sAdd: 0, sSub: 0, sMult: 0, sDiv: 0, sAlg: 0, sSeq: 0, sChain: 0 }; g2_saveUsers(); g2_updateMenuUI(); } 
+            else { g2_users.splice(g2_resetTarget, 1); if(g2_users.length===0) g2_users=[{name:'',coins:0,sAdd:0,sSub:0,sMult:0,sDiv:0,sAlg:0,sSeq:0,sChain:0}]; g2_activeIdx=-1; localStorage.setItem('spaceMath_v5_activeIdx',-1); g2_saveUsers(); g2_renderProfileList(); }
+            g2_closeResetModal();
+        }
+
+        function g2_setDifficulty(lvl) { g2_currentDifficulty = lvl; localStorage.setItem('spaceMathDiff', lvl); g2_updateMenuUI(); }
+
+        function g2_updateMenuUI() {
+            if (g2_activeIdx === -1) return; const u = g2_users[g2_activeIdx]; const t = g2_TRANSLATIONS[g2_lang]; const r = g2_getRankInfo(u.coins, t);
+            if(g2_el('g2-current-pilot-name-display')) g2_el('g2-current-pilot-name-display').innerText = u.name;
+            if(g2_el('g2-menu-total-coins')) g2_el('g2-menu-total-coins').innerText = u.coins;
+            if(g2_el('g2-menu-rank-title')) g2_el('g2-menu-rank-title').innerText = r.title;
+            if(g2_el('g2-menu-rank-icon-container')) g2_el('g2-menu-rank-icon-container').className = `p-1.5 rounded-full ${r.color}`;
+            if(g2_el('g2-menu-rank-icon')) g2_el('g2-menu-rank-icon').setAttribute('data-lucide', r.icon);
+            [1,2,3].forEach(l => { const btn = g2_el(`g2-btn-diff-${l}`); if(btn) btn.className = `flex-1 py-2 text-sm font-bold rounded-xl border ${g2_currentDifficulty===l ? 'bg-slate-700/80 border-cyan-500 text-cyan-400 shadow-md' : 'border-transparent text-slate-500'}`; });
+            if (r.nextAt) { g2_el('g2-progress-container').style.display='block'; const pct = Math.min(100, Math.round((u.coins/r.nextAt)*100)); g2_el('g2-t-goal-text').innerText = `${t.goal}: ${r.nextAt} ${t.coins}`; g2_el('g2-menu-progress-pct').innerText=`${pct}%`; g2_el('g2-menu-progress-bar').style.width=`${pct}%`; } else { g2_el('g2-progress-container').style.display='none'; }
+            if(window.lucide) lucide.createIcons();
+        }
+
+        function g2_showScreen(id) {
+            ['g2-profile-screen', 'g2-menu-screen', 'g2-game-screen', 'g2-result-screen', 'g2-certificate-screen'].forEach(s => {if(g2_el(s)) g2_el(s).classList.add('hidden')});
+            if(g2_el(id)) g2_el(id).classList.remove('hidden');
+            if(id==='g2-menu-screen') g2_updateMenuUI();
+            if(id==='g2-profile-screen') g2_renderProfileList();
+        }
+
+        // === G2 GENERATORY ===
+        function g2_generateAdd(t, d) {
+            let min=10, max=50; if(d===2){min=100;max=300;} else if(d===3){min=300;max=999;}
+            let a=Math.floor(Math.random()*(max-min))+min, b=Math.floor(Math.random()*(max-min))+min, ans=a+b, cols=ans.toString().length;
+            let padA=a.toString().padStart(cols,'0'), padB=b.toString().padStart(cols,'0'), hints=Array(cols).fill(' '), carry=0;
+            for(let i=cols-1;i>=0;i--){let s=parseInt(padA[i])+parseInt(padB[i])+carry; carry=Math.floor(s/10); if(carry>0&&i>0) hints[i-1]='1';}
+            return {type:'column', a, b, op:'+', ans, exp:t.expAdd, hints};
+        }
+        function g2_generateSub(t, d) {
+            let minA=20, maxA=50, minB=5, maxB=20; if(d===2){minA=100;maxA=300;minB=50;maxB=150;} else if(d===3){minA=500;maxA=999;minB=100;maxB=800;}
+            let a=Math.floor(Math.random()*(maxA-minA))+minA, b=Math.floor(Math.random()*(maxB-minB))+minB; if(b>a) [a,b]=[b,a];
+            let cols=a.toString().length, padA=a.toString().padStart(cols,'0'), padB=b.toString().padStart(cols,'0'), hints=Array(cols).fill(' '), topArr=padA.split('').map(Number), botArr=padB.split('').map(Number);
+            for(let i=cols-1;i>=0;i--){if(topArr[i]<botArr[i]){let j=i-1; while(j>=0&&topArr[j]===0)j--; if(j>=0){topArr[j]-=1; hints[j]=topArr[j].toString(); for(let k=j+1;k<i;k++){topArr[k]=9; hints[k]='9';} topArr[i]+=10; hints[i]=topArr[i].toString();}}}
+            return {type:'column', a, b, op:'-', ans:a-b, exp:t.expSub, hints};
+        }
+        function g2_generateMult(t, d) {
+            if(d<3) {
+                let minA=10, maxA=20, minB=2, maxB=5; if(d===2){minA=20;maxA=99;minB=2;maxB=9;}
+                let a=Math.floor(Math.random()*(maxA-minA+1))+minA, b=Math.floor(Math.random()*(maxB-minB+1))+minB, ans=a*b, cols=ans.toString().length, hints=Array(cols).fill(' '), strA=a.toString(), c=0, aI=strA.length-1, anI=cols-1;
+                while(aI>=0){let p=parseInt(strA[aI])*b+c; c=Math.floor(p/10); if(c>0&&anI>0) hints[anI-1]=c.toString(); aI--; anI--;}
+                return {type:'column', a, b, op:'×', ans, exp:t.expMult, hints};
+            } else {
+                let a=Math.floor(Math.random()*900)+100, b=Math.floor(Math.random()*89)+11; while(b%10===0) b=Math.floor(Math.random()*89)+11;
+                return {type:'long_mult', a, b, pp1:a*parseInt(b.toString()[1]), pp2:a*parseInt(b.toString()[0]), op:'×', ans:a*b, exp:t.expLongMult};
+            }
+        }
+        function g2_generateDiv(t, d) {
+            let minA=2, maxA=5, minB=11, maxB=50; if(d===2){minA=2;maxA=9;minB=51;maxB=200;} else if(d===3){minA=3;maxA=9;minB=201;maxB=999;}
+            let div=Math
